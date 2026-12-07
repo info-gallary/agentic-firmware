@@ -43,7 +43,18 @@ For an aircraft, land or return before completing unless the operator asked you 
 """
 
 
-def build_system_prompt(inventory: HardwareInventory, addendum: str | None = None) -> str:
+REAL_VEHICLE = (
+    "This is a REAL VEHICLE: every movement you command happens in the real world, near real "
+    "people and property. Arming, takeoff and every drive wait for the operator's typed approval; "
+    "if it is declined, do not look for another way. Before arming, the firmware checks PX4's own "
+    "failsafes and may refuse (`denied_by: preflight`); report the failures, never retry. A pilot "
+    "with a remote control outranks you: if a reply says `pilot_override`, stop commanding the "
+    "vehicle and finish with task_complete. Prefer low altitudes, low speeds and short distances."
+)
+
+
+def build_system_prompt(inventory: HardwareInventory, addendum: str | None = None,
+                        real_vehicle: bool = False) -> str:
     inv = inventory.summary_for_agent()
     parts = [BASE]
     vclass = inv.get("vehicle_class") or "none detected"
@@ -61,8 +72,10 @@ def build_system_prompt(inventory: HardwareInventory, addendum: str | None = Non
             "does not mean nothing is there; treat it as unknown.")
     elif inv["mode"] == "sim":
         parts.append("This is a SIMULATION: sensor data is simulated. Say so in reports.")
+    elif real_vehicle:
+        parts.append(REAL_VEHICLE)
     else:
-        parts.append("Hardware mode: real sensors, but no actuation is available in this release.")
+        parts.append("Hardware mode: real sensors; vehicle control is not enabled for this run.")
     parts.append("\nDetected hardware (confidence: confirmed = self-identified, inferred = heuristic, "
                  "declared = operator-stated, unverified):\n" + json.dumps(inv["devices"], indent=1))
     if inventory.warnings:

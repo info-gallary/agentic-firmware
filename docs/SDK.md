@@ -72,7 +72,7 @@ def lock() -> dict:
 
 Every action is screened **before your function runs**:
 
-1. **simulation gate**: in this release actions run only when `ATLASFW_MODE=sim`;
+1. **simulation gate**: SDK actions run only when `ATLASFW_MODE=sim`, even when real-vehicle control is on for the PX4 vehicle modules;
 2. **envelope tool lists**: `forbidden_tools` / `permitted_tools` from the
    operator's safety envelope (not applied to de-escalating actions);
 3. **argument bounds**: each bounded argument must be a number inside its
@@ -104,7 +104,7 @@ is written this way.
 | `replaces` | `replaces=[...]`: shipped modules this one supersedes on the same device (never an actuator) |
 | `tools` | your `@mod.tool()` / `@mod.action()` functions |
 | `safety_class` | `actuating` for `kind="actuator"`, else `passive` |
-| `real_hw_compatible` | `False` for actuators in this release; `True` otherwise unless you say so |
+| `real_hw_compatible` | always `False` for SDK actuators (they lack the real-vehicle checks); `True` otherwise unless you say so |
 
 ## Testing a module
 

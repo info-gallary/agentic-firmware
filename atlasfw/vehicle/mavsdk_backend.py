@@ -1,19 +1,21 @@
-"""MAVSDK backend: PX4 (SITL in this release) for multirotors and rovers.
+"""MAVSDK backend: PX4 (SITL, or a real vehicle when authorised) for multirotors and rovers.
 
 ONE CLIENT, PARAMETERISED ENDPOINT
 ----------------------------------
 There is exactly one implementation. Moving from SITL to a real vehicle is a
 change of connection URL, never a fork of this file.
 
-SIMULATION-ONLY IN THIS RELEASE, ENFORCED HERE
-----------------------------------------------
+SIMULATION BY DEFAULT, REAL ONLY WHEN THE FIRMWARE AUTHORISED IT
+------------------------------------------------------------------
+With `real_vehicle=False` (the default, and always in sim mode)
 `_assert_simulation_endpoint` refuses any endpoint that is not loopback
 UDP/TCP: a serial port or an off-machine address raises before a socket is
-opened. There is deliberately no environment variable that lifts it. The
-runtime adds two more gates (no actuating module in `hardware` mode; a
-warning and refusal when a MAVLink vehicle answers in `sim` mode with no
-simulator running). Enabling real-hardware actuation is a reviewed code
-change -- see SAFETY.md -- not a flag.
+opened. `real_vehicle=True` is passed only by the vehicle service, and only
+when the firmware started it for a real vehicle (hardware mode, the config
+switch and the per-run flag; see SAFETY.md). Then any MAVLink endpoint is
+accepted (serial, telemetry radio, mavlink-router UDP), and two safeguards
+switch on here: `preflight()` reads PX4's failsafe parameters before arming,
+and a TakeoverMonitor lets go of the vehicle the moment a pilot takes it.
 
 TELEMETRY IS CACHED, NEVER POLLED ON DEMAND
 -------------------------------------------
@@ -34,10 +36,13 @@ from urllib.parse import urlparse
 
 from ..geo import haversine_m
 from .base import ActionResult, BackendError, Telemetry, VehicleBackend
+from .preflight import PreflightReport, evaluate, read_health, read_params
+from .takeover import TakeoverMonitor
 
 DEFAULT_ENDPOINT = "udpin://0.0.0.0:14540"
 _LOOPBACK_HOSTS = {"", "0.0.0.0", "127.0.0.1", "localhost", "::", "::1"}
 _SIM_SCHEMES = {"udp", "udpin", "udpout", "tcp", "tcpin", "tcpout"}
+_REAL_SCHEMES = _SIM_SCHEMES | {"serial"}
 
 
 def _assert_simulation_endpoint(url: str) -> None:
@@ -50,6 +55,13 @@ def _assert_simulation_endpoint(url: str) -> None:
             "This release actuates simulated vehicles only; see SAFETY.md.",
             code="real_hardware_blocked",
         )
+
+
+def _assert_mavlink_endpoint(url: str) -> None:
+    scheme = (urlparse(url).scheme or "").lower()
+    if scheme not in _REAL_SCHEMES:
+        raise BackendError(f"unsupported MAVLink endpoint {url!r}: use serial://, udpin://, udpout:// "
+                           "or tcpout://", code="bad_endpoint")
 
 
 def _free_port() -> int:
@@ -98,12 +110,17 @@ def _spellings(url: str) -> tuple[str, ...]:
 
 
 class MavsdkBackend(VehicleBackend):
-    name = "px4-sitl"
+    name = "px4-sitl"          # "px4" for a real vehicle (set per instance)
+    arm_confirm_s = 10.0       # telemetry must report armed within this
 
     def __init__(self, endpoint: str | None = None, vehicle_class: str = "multirotor",
                  mavsdk_server_port: int = 50051, poll_hz: float = 5.0,
-                 pose_path: str | None = None) -> None:
+                 pose_path: str | None = None, real_vehicle: bool = False,
+                 latch_path: str | None = None) -> None:
         self.vehicle_class = vehicle_class
+        self.real_vehicle = bool(real_vehicle)
+        self.name = "px4" if self.real_vehicle else "px4-sitl"
+        self.takeover = (TakeoverMonitor(latch_path, vehicle_class) if self.real_vehicle else None)
         # In sim mode the vehicle's pose is published for scenario-rendered
         # sensors (e.g. a simulated thermal camera on a Gazebo airframe that
         # has none), exactly as the kinematic backend does.
@@ -111,7 +128,10 @@ class MavsdkBackend(VehicleBackend):
         self._pose_written = 0.0
         self._battery_seen = False
         self._endpoint = endpoint or DEFAULT_ENDPOINT
-        _assert_simulation_endpoint(self._endpoint)
+        if self.real_vehicle:
+            _assert_mavlink_endpoint(self._endpoint)
+        else:
+            _assert_simulation_endpoint(self._endpoint)
         self._server_port = mavsdk_server_port
         self._poll = 1.0 / max(0.5, poll_hz)
         self._drone = None
@@ -122,7 +142,10 @@ class MavsdkBackend(VehicleBackend):
         self._state = Telemetry(vehicle_class=vehicle_class)
 
     # -- lifecycle -----------------------------------------------------------
-    async def connect(self, timeout_s: float = 60.0) -> None:
+    async def connect(self, timeout_s: float = 60.0, require_position: bool = True) -> None:
+        """Connect and fill the telemetry cache. `require_position=False` is for the
+        read-only pre-arm check on a bench, where no GPS fix is not an error but a
+        failed check to report."""
         try:
             from mavsdk import System
         except ImportError as exc:
@@ -149,6 +172,9 @@ class MavsdkBackend(VehicleBackend):
         if self._drone is None:
             raise BackendError(f"no PX4 heartbeat on {self._endpoint} within {timeout_s:.0f}s ({last})",
                                code="connect_timeout")
+        if not require_position:
+            self._subscribe()
+            return
         try:
             await asyncio.wait_for(self._until_position_ok(), timeout=timeout_s)
         except asyncio.TimeoutError as exc:
@@ -194,17 +220,25 @@ class MavsdkBackend(VehicleBackend):
                 s.battery_voltage_v = b.voltage_v
                 self._battery_seen = True
 
+        watch = self.takeover
+
         async def armed():
             async for a in d.telemetry.armed():
                 s.armed = a
+                if watch:
+                    watch.observe(armed=a)
 
         async def in_air():
             async for a in d.telemetry.in_air():
                 s.in_air = a
+                if watch:
+                    watch.observe(in_air=a)
 
         async def mode():
             async for m in d.telemetry.flight_mode():
                 s.flight_mode = str(m)
+                if watch:
+                    watch.observe(mode=str(m))
 
         async def home():
             async for h in d.telemetry.home():
@@ -273,9 +307,27 @@ class MavsdkBackend(VehicleBackend):
             raise BackendError("not connected to vehicle", code="not_connected")
         return self._drone
 
+    # -- real-vehicle safeguards -----------------------------------------------
+    @property
+    def override_reason(self) -> str | None:
+        """Set once a pilot has taken the vehicle; the firmware then commands nothing."""
+        return self.takeover.reason if self.takeover else None
+
+    def _commanding(self) -> None:
+        if self.takeover:
+            self.takeover.commanding()
+
+    async def preflight(self, envelope) -> PreflightReport:
+        """Read PX4's failsafe parameters and health (reads only) and judge them."""
+        d = self._require()
+        return evaluate(await read_params(d), envelope, self.vehicle_class, await read_health(d))
+
     async def _settle(self, predicate, timeout_s: float) -> bool:
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
+            if self.override_reason:
+                # A pilot took the vehicle mid-command: stop waiting on it.
+                raise BackendError(f"pilot has control: {self.override_reason}", code="pilot_override")
             if predicate(self._state):
                 return True
             await asyncio.sleep(self._poll)
@@ -299,11 +351,18 @@ class MavsdkBackend(VehicleBackend):
             await d.action.arm()
         except Exception as exc:
             raise BackendError(_reason(exc), code="arm_rejected") from exc
-        await self._settle(lambda s: s.armed, 10.0)
+        # PX4 acknowledging the command is not the vehicle being armed: report
+        # "armed" only once telemetry says so (found when a frozen simulator
+        # acknowledged arming and then stopped reporting).
+        if not await self._settle(lambda s: s.armed, self.arm_confirm_s):
+            raise BackendError(f"PX4 accepted the arm command, but telemetry did not report the vehicle "
+                               f"armed within {self.arm_confirm_s:g} s; the link or the autopilot may "
+                               "have stalled. Check the vehicle before retrying.", code="arm_unconfirmed")
         return ActionResult(True, "armed")
 
     async def hold(self) -> ActionResult:
         d = self._require()
+        self._commanding()
         try:
             await d.action.hold()
         except Exception as exc:
@@ -314,6 +373,7 @@ class MavsdkBackend(VehicleBackend):
         d = self._require()
         if self.vehicle_class == "multirotor" and not self._state.in_air:
             return ActionResult(True, "already on the ground")
+        self._commanding()
         try:
             await d.action.return_to_launch()
         except Exception as exc:
@@ -335,6 +395,7 @@ class MavsdkBackend(VehicleBackend):
         if self.vehicle_class != "multirotor":
             return await super().takeoff(altitude_m)
         d = self._require()
+        self._commanding()
         try:
             await d.action.set_takeoff_altitude(float(altitude_m))
             await d.action.takeoff()
@@ -361,6 +422,7 @@ class MavsdkBackend(VehicleBackend):
             raise BackendError("home altitude unknown", code="no_home_reference")
         await self._apply_speed(speed_mps)
         start = time.monotonic()
+        self._commanding()
         try:
             await d.action.goto_location(float(latitude), float(longitude),
                                          self._home_abs_alt + float(altitude_m), float("nan"))
@@ -382,6 +444,7 @@ class MavsdkBackend(VehicleBackend):
         d = self._require()
         if not self._state.in_air:
             return ActionResult(True, "already on the ground")
+        self._commanding()
         try:
             await d.action.land()
         except Exception as exc:
@@ -400,6 +463,7 @@ class MavsdkBackend(VehicleBackend):
         await self._apply_speed(speed_mps)
         alt = self._home_abs_alt if self._home_abs_alt is not None else self._state.absolute_altitude_m
         start = time.monotonic()
+        self._commanding()
         try:
             # DO_REPOSITION; PX4 rovers follow it in their auto position mode.
             await d.action.goto_location(float(latitude), float(longitude), float(alt), float("nan"))

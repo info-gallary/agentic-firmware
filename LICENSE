@@ -28,9 +28,11 @@ If you adapt this for a real vehicle:
     whether that envelope is appropriate for your vehicle, your airspace or
     your mission. That judgement remains yours.
   * De-escalating commands (land, hold, return) are permitted unconditionally
-    by design. See docs/experiments.md.
+    by design, except after a pilot takes over a real vehicle. See SAFETY.md.
   * Firmware-level failsafes (geofence, battery return, link loss) are the
     authoritative safety layer and must be configured independently. The agent
     must never be given a tool that can alter them.
-  * This research release is simulation-only. Real-hardware integration is
-    outside its validated scope and requires separate engineering review.
+  * Real-vehicle control is opt-in and has been exercised against PX4
+    simulations, not validated on real airframes. Using it on a real vehicle
+    requires your own engineering review, and compliance with the aviation
+    rules where you operate.

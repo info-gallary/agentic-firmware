@@ -34,6 +34,9 @@ DEFAULTS: dict[str, Any] = {
               "thinking": "auto", "effort": None, "runtime_attach": True,
               "timeout_s": None},
     "approval": {"require": []},
+    # Real-vehicle control: also needs mode: hardware, an explicit
+    # safety.envelope and --real-vehicle on every run (SAFETY.md).
+    "actuation": {"real_vehicle": False},
     "memory": {"enabled": True, "path": None},
     "budget": {"max_usd": None, "max_calls": None, "prices": {}},
     "run_dir": "runs",
@@ -78,6 +81,8 @@ class Config:
             raise ValueError(f"mode must be 'sim' or 'hardware', not {self.mode!r}")
         if str(self.sim.get("vehicle")) not in ("multirotor", "rover", "ground-rover", "none", "None"):
             raise ValueError("sim.vehicle must be multirotor, rover or none")
+        if not isinstance((self.raw.get("actuation") or {}).get("real_vehicle", False), bool):
+            raise ValueError("actuation.real_vehicle must be true or false")
 
     def path(self, value: str | None) -> Path | None:
         if not value:
@@ -215,6 +220,12 @@ agent:
 
 approval:
   require: []            # tools that wait for a person, e.g. ["payload-drop.release", "*.spray"]
+
+actuation:
+  real_vehicle: false    # true lets a REAL vehicle be commanded, but only with mode: hardware,
+                         # an explicit safety.envelope, and --real-vehicle on each run. Before
+                         # every arm the firmware checks PX4's failsafe parameters; arm, takeoff
+                         # and drive_to wait for your typed yes. Read SAFETY.md first.
 
 memory:
   enabled: true          # notes that outlive a mission

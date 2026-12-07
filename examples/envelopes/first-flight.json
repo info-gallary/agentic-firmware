@@ -1,0 +1,11 @@
+{
+  "name": "first-flight",
+  "max_altitude_m": 5,
+  "min_altitude_m": 2,
+  "geofence_radius_m": 20,
+  "geofence_margin_m": 5,
+  "max_speed_mps": 2,
+  "min_battery_advance_pct": 50,
+  "critical_battery_pct": 30,
+  "max_mission_duration_s": 300
+}

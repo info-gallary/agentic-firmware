@@ -11,7 +11,7 @@
   "tools": ["get_telemetry", "arm", "drive_to", "stop", "rtl"],
   "capabilities": ["ground.telemetry", "ground.arm", "ground.drive", "ground.stop", "ground.return"],
   "sim_compatible": true,
-  "real_hw_compatible": false,
+  "real_hw_compatible": true,
   "safety_class": "actuating",
   "auto_attach": true,
   "entrypoint": {"type": "stdio", "command": "python", "args": ["server.py"], "env": {}}

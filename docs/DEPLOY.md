@@ -1,8 +1,11 @@
 # Deploying on a companion computer
 
-> This release **actuates simulated vehicles only**. On a real vehicle it
-> detects hardware and runs perception; vehicle modules do not attach in
-> `hardware` mode. See [SAFETY.md](../SAFETY.md).
+> By default the firmware **actuates simulated vehicles only**: in `hardware`
+> mode it detects hardware and runs perception, and vehicle modules do not
+> attach. Commanding a real PX4 vehicle is opt-in (`actuation.real_vehicle:
+> true` and `--real-vehicle`) and goes through a pre-arm failsafe check, typed
+> approvals and pilot takeover. See [SAFETY.md](../SAFETY.md) and
+> [REAL_HARDWARE.md](REAL_HARDWARE.md#real-flight-and-driving-px4-drones-and-rovers).
 
 ## Hardware
 

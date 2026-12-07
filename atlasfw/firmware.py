@@ -25,6 +25,7 @@ from .manifest import discover_manifests
 from .memory import MemoryStore
 from .missionlog import Event, MissionLogger, new_run_id
 from .providers import Provider
+from .realvehicle import approval_patterns, authorize
 from .registry import CATALOG
 from .runtime import Binding, BindingPlan, ModuleAttachError, ModulePool, extra_manifests, plan
 
@@ -42,7 +43,7 @@ class BootReport:
 
 
 def build_plan(cfg: Config, inventory: HardwareInventory, run_dir: Path | None = None,
-               run_id: str = "plan") -> tuple[BindingPlan, list[str]]:
+               run_id: str = "plan", real_vehicle: bool = False) -> tuple[BindingPlan, list[str]]:
     manifests, errors = discover_manifests(*cfg.module_paths())
     extra, extra_errors = extra_manifests(cfg.modules.get("extra") or [], cfg.base_dir)
     names = {m.name for m in manifests}
@@ -62,7 +63,7 @@ def build_plan(cfg: Config, inventory: HardwareInventory, run_dir: Path | None =
     common = {"disable": cfg.modules.get("disable"), "base_env": base_env,
               "module_env": cfg.modules.get("env") or {}, "envelope_path": str(cfg.envelope_path())}
     enable = list(cfg.modules.get("enable") or [])
-    p = plan(inventory, manifests, enable=enable, **common)
+    p = plan(inventory, manifests, enable=enable, real_vehicle=real_vehicle, **common)
     p.errors = errors + extra_errors + p.errors
     # Registry adapters are not attached at boot; plan them separately so the
     # agent can enable one later. They obey the same rules and `modules.disable`.
@@ -77,8 +78,11 @@ def build_plan(cfg: Config, inventory: HardwareInventory, run_dir: Path | None =
 class Firmware:
     def __init__(self, cfg: Config, provider: Provider | None = None,
                  inventory: HardwareInventory | None = None, run_id: str | None = None,
-                 approver: Approver | None = None) -> None:
+                 approver: Approver | None = None, real_vehicle: bool = False) -> None:
         self.cfg = cfg
+        # The per-run decision to command a real vehicle. A config file alone
+        # never sets it (atlasfw/realvehicle.py).
+        self.real_vehicle = bool(real_vehicle)
         self.approver = approver
         self.provider = provider
         self.inventory = inventory
@@ -91,18 +95,31 @@ class Firmware:
         self.report: BootReport | None = None
 
     async def boot(self) -> BootReport:
+        if self.real_vehicle:
+            authorize(self.cfg)            # raises RealVehicleError naming every gap
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.log = MissionLogger.open(self.run_dir, self.run_id, {
             "role": "firmware", "mode": self.cfg.mode,
             "config": str(self.cfg.source) if self.cfg.source else None,
             "provider": self.provider.describe() if self.provider else None,
+            "real_vehicle": self.real_vehicle,
         })
+        # A pilot-takeover latch lasts for one firmware run. It survives a
+        # vehicle-module restart within the run, but a new run (even one
+        # reusing this run id) starts with the firmware allowed to command.
+        stale = sorted(self.run_dir.glob("pilot_override.*.json"))
+        for f in stale:
+            f.unlink(missing_ok=True)
+        if stale:
+            self.log.emit(Event.NOTE, {"note": "pilot_override_cleared",
+                                       "files": [f.name for f in stale]})
         if self.inventory is None:
             self.inventory = detect_all(self.cfg)
         _write_json(self.run_dir / "inventory.json", self.inventory.to_dict())
         self.log.emit(Event.DETECTION, self.inventory.to_dict())
 
-        self.plan, _ = build_plan(self.cfg, self.inventory, self.run_dir, self.run_id)
+        self.plan, _ = build_plan(self.cfg, self.inventory, self.run_dir, self.run_id,
+                                  real_vehicle=self.real_vehicle)
         _write_json(self.run_dir / "plan.json", self.plan.to_dict())
         self.log.emit(Event.BINDING, self.plan.to_dict())
 
@@ -120,10 +137,14 @@ class Firmware:
         self.stack = StackTools(self.pool, self.inventory, self.plan.bindings, self.plan.optional,
                                 memory=MemoryStore(mem) if mem else None, run_id=self.run_id,
                                 runtime_attach=bool(self.cfg.agent.get("runtime_attach", True)))
+        patterns = list(self.cfg.raw["approval"].get("require") or [])
+        real = self.real_vehicle and any(b.manifest.is_actuating for b in self.plan.bindings)
+        if real:
+            patterns += approval_patterns(self.plan.bindings)
         if self.provider is not None:
             self.agent = Agent(self.provider, self.pool, self.inventory, self.log,
-                               stack=self.stack,
-                               approval=ApprovalGate(self.cfg.raw["approval"].get("require"), self.approver),
+                               stack=self.stack, real_vehicle=real,
+                               approval=ApprovalGate(patterns, self.approver),
                                max_steps=int(self.cfg.agent.get("max_steps", 60)),
                                prompt_addendum=os.environ.get("ATLASFW_PROMPT_ADDENDUM") or None)
         return report

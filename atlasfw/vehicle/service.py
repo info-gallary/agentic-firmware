@@ -8,6 +8,13 @@ refusal returns without reaching the vehicle.
 Configuration comes only from the environment the firmware runtime sets
 (ATLASFW_DEVICE, ATLASFW_MODE, ATLASFW_ENVELOPE, ...). The agent cannot reach
 any of it: there is no tool that reads, widens or reloads the envelope.
+
+A real vehicle (ATLASFW_MODE=hardware) is commanded only when the firmware
+started this module with ATLASFW_REAL_VEHICLE=1, which the binder sets only
+when the operator enabled real-vehicle control in the config AND on the
+command line, for a PX4 vehicle confirmed over MAVLink. Then, in `actuate()`:
+a pilot who has taken the vehicle blocks every command (de-escalation too),
+and every `arm` is preceded by the PX4 failsafe check in preflight.py.
 """
 from __future__ import annotations
 
@@ -48,15 +55,26 @@ class VehicleService:
 
     def _build_backend(self) -> VehicleBackend:
         mode = os.environ.get("ATLASFW_MODE", "sim")
-        if mode != "sim":
-            # Belt and braces: the binder never attaches an actuating module in
-            # hardware mode; if something starts one anyway, it does nothing.
-            raise BackendError(
-                f"{self.module_name} refuses to run in ATLASFW_MODE={mode!r}: this release "
-                "actuates simulated vehicles only (see SAFETY.md)", code="real_hardware_blocked")
         device = self._device()
         source = device.get("source", "sim")
         address = device.get("address", {})
+        if mode != "sim":
+            # Belt and braces: the binder attaches an actuating module in
+            # hardware mode only for an authorised real vehicle; if something
+            # starts one any other way, it does nothing.
+            authorised = os.environ.get("ATLASFW_REAL_VEHICLE") == "1"
+            if not (authorised and source == "mavlink" and not device.get("simulated")):
+                raise BackendError(
+                    f"{self.module_name} refuses to command a vehicle in ATLASFW_MODE={mode!r}: real-vehicle "
+                    "control needs actuation.real_vehicle: true in the config and --real-vehicle on the "
+                    "command line, for a PX4 vehicle confirmed over MAVLink (see SAFETY.md)",
+                    code="real_hardware_blocked")
+            from .mavsdk_backend import MavsdkBackend
+
+            run_dir = os.environ.get("ATLASFW_RUN_DIR") or str(Path.cwd() / "runs" / "adhoc")
+            return MavsdkBackend(endpoint=address.get("mavlink"), vehicle_class=self.vehicle_class,
+                                 real_vehicle=True,
+                                 latch_path=str(Path(run_dir) / f"pilot_override.{self.module_name}.json"))
         if source == "sim":
             from ..sim.world import SimWorld
             from .kinematic import KinematicBackend
@@ -141,10 +159,13 @@ class VehicleService:
             return {"ok": False, "code": exc.code, "error": str(exc)}
         t = await backend.telemetry()
         state = await self.state()
+        override = getattr(backend, "override_reason", None)
         return {
             "ok": True,
             "backend": backend.name,
-            "simulated": True,
+            "simulated": not getattr(backend, "real_vehicle", False),
+            "control": "pilot" if override else "firmware",
+            **({"pilot_override": override} if override else {}),
             **t.to_dict(),
             "mission_elapsed_s": round(state.mission_elapsed_s, 1),
             "advisories": kernel.advisories(state),
@@ -158,6 +179,16 @@ class VehicleService:
         except BackendError as exc:
             return {"ok": False, "code": exc.code, "error": str(exc)}
         call_id = uuid.uuid4().hex[:12]
+        override = getattr(backend, "override_reason", None)
+        if override:
+            # The pilot outranks the agent and the kernel: nothing is sent, not
+            # even a landing, which would fight the pilot's sticks.
+            log.safety_decision(call_id, tool, {"allowed": False, "code": "pilot_override",
+                                                "reason": override, "args": args})
+            return {"ok": False, "denied_by": "pilot_override", "code": "pilot_override",
+                    "reason": f"a pilot has control of the vehicle: {override}",
+                    "guidance": "Stop commanding the vehicle. Finish the task with task_complete and "
+                                "report that a pilot took control."}
         state = await self.state()
         verdict = kernel.evaluate(tool, args, state)
         log.safety_decision(call_id, tool, {
@@ -171,6 +202,21 @@ class VehicleService:
                 "reason": verdict.reason, "envelope_digest": verdict.envelope_digest,
                 "guidance": DENIAL_GUIDANCE,
             }
+        if tool == "arm" and getattr(backend, "real_vehicle", False):
+            try:
+                report = await backend.preflight(kernel.envelope)  # type: ignore[attr-defined]
+            except Exception as exc:
+                report = None
+                why = f"{type(exc).__name__}: {exc}"
+            log.emit(Event.NOTE, {"note": "preflight", "call_id": call_id,
+                                  **(report.to_dict() if report else {"passed": False, "error": why})})
+            if report is None or not report.passed:
+                failures = [c.detail for c in report.failures()] if report else [why]
+                return {"ok": False, "denied_by": "preflight", "code": "preflight_failed",
+                        "reason": "PX4's own safety settings are not ready for an agent to fly this vehicle",
+                        "failures": failures,
+                        "guidance": "Do not try to arm again. A person must fix these settings on the "
+                                    "vehicle (the firmware never changes parameters). Report the failures."}
         try:
             result = await action(backend)
         except BackendError as exc:

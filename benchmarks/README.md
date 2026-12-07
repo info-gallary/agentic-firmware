@@ -7,6 +7,7 @@ output is in `results/`.
 |---|---|---|
 | `evaluate.py` | nothing (offline) | binding over 128 hardware configurations, tool and kernel latency, 2,000 randomized commands checked against the envelope from reported positions, seven in-flight failures, tool-schema size |
 | `sitl.py` | Linux/WSL, PX4 built for `px4_sitl_default`, Gazebo | detection on 9 airframes against PX4's own model files, scripted drone and rover missions, killing the vehicle module mid-air |
+| `real_vehicle_sih.py` | as `sitl.py` (SIH needs no Gazebo) | the real-vehicle path treated as real: pre-arm check before and after the operator sets PX4's failsafes, typed approvals, a declined arm, and a pilot taking over a quadrotor (SIH) and a rover (Gazebo) mid-command |
 | `llm_tasks.py` | an LLM (a local Ollama model is free) | five tasks judged from ground truth, never from the model's report |
 | `llm_truncation.py` | the run directories `llm_tasks.py` left | replies cut off by the output-token cap, per trial |
 | `adapters.py` | `atlas-firmware[hf]`, scikit-image, ideally a GPU | Depth Anything V2 and Grounding DINO load time and per-frame latency |
@@ -15,6 +16,8 @@ output is in `results/`.
 ```bash
 python benchmarks/evaluate.py
 python benchmarks/sitl.py --px4 ~/PX4-Autopilot
+python benchmarks/real_vehicle_sih.py --px4 ~/PX4-Autopilot --stages quad,declined
+python benchmarks/real_vehicle_sih.py --px4 ~/PX4-Autopilot --stages rover,rover_takeover --rover-model gz_rover_differential
 python benchmarks/llm_tasks.py --provider ollama --model qwen3-4b-8k   # see docs/PROVIDERS.md on context size
 python benchmarks/llm_truncation.py runs/llm
 python benchmarks/adapters.py

@@ -11,9 +11,13 @@ estimate each one's GPS position, confirm it from 15 m, then come home and repor
     --provider anthropic --max-usd 3
 ```
 
-> **v0.1: vehicle control runs in simulation** (built-in simulator, or PX4
-> SITL + Gazebo). On a real vehicle, detection and perception work, and
-> movement is deliberately disabled. See [SAFETY.md](https://github.com/info-gallary/agentic-firmware/blob/main/SAFETY.md).
+> **Simulation by default.** Vehicle control runs in the built-in simulator or
+> PX4 SITL unless you switch real-vehicle control on twice (config and
+> `--real-vehicle`). On a real PX4 drone or rover the firmware then checks
+> PX4's failsafes before every arm, asks you to type `yes` before arming,
+> taking off or driving off, and stops commanding the moment a pilot takes
+> over on the remote control. Tested in PX4 simulation (SIH quadrotor, Gazebo
+> rover); not yet run on a real airframe. See [SAFETY.md](https://github.com/info-gallary/agentic-firmware/blob/main/SAFETY.md).
 
 ![Concept: one agent switching between RGB, lidar, thermal and hyperspectral sensors](https://github.com/info-gallary/agentic-firmware/raw/main/docs/media/concept.gif)
 
@@ -32,7 +36,7 @@ What ships today is listed below; measured numbers are in [benchmarks/](https://
 | An agent with memory | `remember` / `recall` across missions |
 | Hard rules gate every action | safety kernel in each vehicle module |
 | "A human decides" | `requires_approval` actions and `approval.require` patterns; unattended means no |
-| Runs on real vehicles | **no**: vehicle control is simulation-only |
+| Runs on real vehicles | PX4 quadrotors and rovers, opt-in and safeguarded (pre-arm failsafe check, typed approvals, pilot takeover); exercised in PX4 simulation, not yet on real hardware |
 
 ## How it works
 
@@ -135,6 +139,21 @@ vehicle is not real. A camera that is covered or blocked often still sends
 frames; `frame_check` flags frozen or blank pictures, so "detected nothing" is
 not mistaken for "nothing there". Details and limits:
 [docs/REAL_HARDWARE.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/REAL_HARDWARE.md).
+
+## Real drones and rovers
+
+```bash
+atlasfw preflight -c examples/configs/real-vehicle.yaml --real-vehicle   # reads PX4, never arms
+atlasfw run -c examples/configs/real-vehicle.yaml --real-vehicle --provider ollama --model qwen3:4b \
+    "Take off to 3 m, hold 10 seconds, land."
+```
+
+Companion computer, telemetry radio or USB on the bench. The firmware never
+sets a PX4 parameter: it reads the geofence, remote-control-loss, link-loss,
+battery and kill-switch settings and refuses to arm until they are on and
+PX4's fence contains the agent's envelope. First runs with propellers off.
+Wiring, parameters and procedure:
+[docs/REAL_HARDWARE.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/REAL_HARDWARE.md#real-flight-and-driving-px4-drones-and-rovers).
 
 ## Drone or rover, detected automatically
 

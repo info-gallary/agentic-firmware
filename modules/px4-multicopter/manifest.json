@@ -11,7 +11,7 @@
   "tools": ["get_telemetry", "arm", "takeoff", "goto", "hold", "land", "rtl"],
   "capabilities": ["flight.telemetry", "flight.arm", "flight.takeoff", "flight.goto", "flight.hold", "flight.land", "flight.return"],
   "sim_compatible": true,
-  "real_hw_compatible": false,
+  "real_hw_compatible": true,
   "safety_class": "actuating",
   "auto_attach": true,
   "entrypoint": {"type": "stdio", "command": "python", "args": ["server.py"], "env": {}}

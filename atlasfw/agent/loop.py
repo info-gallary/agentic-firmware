@@ -110,7 +110,8 @@ class TaskResult:
 class Agent:
     def __init__(self, provider: Provider, pool: ModulePool, inventory: HardwareInventory,
                  logger: MissionLogger, max_steps: int = 60, prompt_addendum: str | None = None,
-                 stack: StackTools | None = None, approval: ApprovalGate | None = None) -> None:
+                 stack: StackTools | None = None, approval: ApprovalGate | None = None,
+                 real_vehicle: bool = False) -> None:
         self.provider = provider
         self.pool = pool
         self.inventory = inventory
@@ -121,7 +122,8 @@ class Agent:
         # The system prompt is frozen for the session: rebuilding it per turn
         # would defeat provider-side prompt caching for no gain.
         self.messages: list[dict[str, Any]] = [
-            {"role": "system", "content": build_system_prompt(inventory, prompt_addendum)}]
+            {"role": "system", "content": build_system_prompt(inventory, prompt_addendum,
+                                                              real_vehicle=real_vehicle)}]
 
     def tools(self) -> list[ToolDef]:
         own = self.stack.tooldefs() if self.stack else []

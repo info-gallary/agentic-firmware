@@ -1,13 +1,12 @@
 # Real hardware
 
-What runs on real hardware in this release, what does not, and how to use the
-part that does.
+What runs on real hardware, what it takes, and what has and has not been tested.
 
 | | real sensors | real vehicle | status |
 |---|---|---|---|
 | **Real sensors, simulated vehicle** | read live | built-in simulator or PX4 SITL | works |
 | **Bench test** (`mode: hardware`) | read live | detected over MAVLink, never commanded | works |
-| **Real flight** | read live | commanded | **not in this release** (see [SAFETY.md](../SAFETY.md)) |
+| **Real flight / driving** (`actuation.real_vehicle` + `--real-vehicle`) | read live | PX4 quadrotor or rover, commanded through the safeguards | tested in PX4 simulation (SIH quadrotor, Gazebo rover); **not yet on a real airframe** |
 
 ## Real sensors, simulated vehicle
 
@@ -91,11 +90,110 @@ detector only listens. Point it at a `mavlink-router` UDP endpoint, or at
 `serial:///dev/ttyACM0:57600` with `pyserial`, to confirm the firmware reads
 your vehicle class, autopilot and onboard sensors correctly.
 
-## Real flight
+## Real flight and driving: PX4 drones and rovers
 
-Not in this release. Four independent gates keep vehicle commands inside
-simulation ([SAFETY.md](../SAFETY.md)), and lifting them is planned as a reviewed
-code change, not a flag. At minimum it needs PX4 failsafes the firmware
-verifies before arming, an RC override that always wins, a hardware kill
-switch, a tethered or caged first-flight procedure, and compliance with local
-aviation rules.
+The same agent, the same tools and the same safety kernel command a real PX4
+quadrotor or rover. It is off unless you switch it on twice (a config setting
+and a command-line flag) and it is surrounded by checks that a simulated
+vehicle does not need. [SAFETY.md](../SAFETY.md) lists them; this section is
+the how-to.
+
+```
+operator ──"yes"──┐                              remote control (always wins)
+                  v                                       │
+task ──> agent ──> approval gate ──> px4-multicopter / px4-rover ──> PX4 ──> motors
+                  (arm, takeoff,      pre-arm check (reads PX4's       ^
+                   drive_to)          failsafes), safety kernel,       │
+                                      pilot-takeover latch       PX4's own fence,
+                                                                 RC/link/battery failsafes
+```
+
+### Connecting
+
+| wiring | `vehicle.mavlink` | notes |
+|---|---|---|
+| **Companion computer on the vehicle** (Raspberry Pi, Jetson) | `udpin://0.0.0.0:14540` behind `mavlink-router`, or `serial:///dev/ttyAMA0:921600` direct to TELEM2 | recommended. `mavlink-router` lets QGroundControl share the link. Set PX4's `MAV_1_CONFIG`/baud for the port you wire. |
+| **Laptop + telemetry radio** (SiK, 433/915 MHz) | `serial://COM5:57600` (Windows), `serial:///dev/ttyUSB0:57600` (Linux) | works; radio links drop, and the pre-arm check requires PX4's link-loss action to be on for exactly that case. One program can open the port, so close QGroundControl or put `mavlink-router` in front. |
+| **Laptop + USB cable** (bench) | `serial://COM3:115200`, `serial:///dev/ttyACM0:115200` | for `detect`, `preflight` and bench checks. PX4 itself refuses to arm while USB is connected ("Flying with USB is not safe", `CBRK_USB_CHK`); the firmware does not ask you to change that. |
+
+Serial needs `pip install pyserial`; vehicle control needs `pip install "atlas-firmware[px4]"`.
+
+### Set PX4 up (in QGroundControl), then check it
+
+The firmware never changes a parameter. Set these yourself; `atlasfw preflight`
+reads them back. Values are an example for the `first-flight` envelope
+(radius 20 m, ceiling 5 m); the rules are in [SAFETY.md](../SAFETY.md).
+
+| parameter | example | why |
+|---|---|---|
+| `GF_ACTION` | 3 (Return) | PX4 acts on a fence breach, whatever the agent does |
+| `GF_MAX_HOR_DIST` | 30 | PX4's fence contains the envelope's 20 m |
+| `GF_MAX_VER_DIST` | 10 | above the envelope's 5 m ceiling (multirotor) |
+| `NAV_RCL_ACT` | 2 (Return) | losing the remote control triggers a failsafe |
+| `NAV_DLL_ACT` | 2 (Return) | losing this computer's link triggers a failsafe (PX4 default: off) |
+| `COM_RCL_EXCEPT`, `COM_DLL_EXCEPT` | 0 | ... also in auto modes, where the firmware flies |
+| `COM_LOW_BAT_ACT` | 3 (Return, then land) | PX4 default only warns |
+| `RC_MAP_KILL_SW` | your switch's channel | a kill switch exists |
+| `COM_RC_IN_MODE` | 0 (RC only); PX4's default 3 also passes | a pilot can always take over |
+
+```bash
+pip install "atlas-firmware[px4]" pyserial
+atlasfw detect    -c examples/configs/real-vehicle.yaml                  # PX4 seen? listen-only
+atlasfw preflight -c examples/configs/real-vehicle.yaml --real-vehicle   # reads, never arms
+```
+
+`preflight` prints one line per check and `READY` or `NOT READY`. The same
+check runs again inside the vehicle module before every arm.
+
+### First runs
+
+1. **Propellers off** (rover: wheels off the ground). Remote control on, kill
+   switch tested, battery charged.
+2. `atlasfw run -c examples/configs/real-vehicle.yaml --real-vehicle --provider ollama --model qwen3:4b "Take off to 3 m, hold 10 seconds, land."`
+   The banner names the config and envelope. Each `arm` and `takeoff` asks you
+   to type `yes`; anything else refuses. Watch the motors spin up and down.
+3. While the firmware is commanding, flip the remote control to Position mode.
+   The next tool reply says `denied_by: pilot_override` and telemetry says
+   `control: pilot`; the firmware sends nothing more this run.
+4. Armed on the bench, propellers still off, cut the firmware's link (unplug
+   the radio, or stop the companion's router) with QGroundControl closed, since
+   PX4 counts any ground station as the link. PX4 should report a link-loss
+   failsafe. That is PX4's job, not the firmware's; this checks it is set up.
+5. Only then: a tethered or netted hover, in an open space where you are
+   allowed to fly, then short missions inside the `first-flight` envelope.
+   Widen the envelope (and PX4's fence with it) step by step.
+
+For a rover, `drive_to` asks every time because each one starts the rover from
+rest. `stop`, `hold` and `rtl` never ask.
+
+### What has been tested
+
+Not yet on a real airframe. `benchmarks/real_vehicle_sih.py` runs the
+real-vehicle path against PX4 v1.18 (beta) simulations with the firmware in
+`mode: hardware`, so detection, the binder, the pre-arm check, the approvals
+and the takeover latch all behave as they would with a real vehicle. A second
+MAVLink client plays the pilot, streaming joystick input as QGroundControl
+does. Results are in `benchmarks/results/real_vehicle_sih.json`:
+
+| stage | vehicle | result |
+|---|---|---|
+| pre-arm check on PX4 SITL's defaults | SIH quadrotor | NOT READY: fence off, link-loss action off, no kill switch, MAVLink-only pilot input |
+| after the operator sets the parameters (PX4 shell, standing in for QGroundControl) | SIH quadrotor | READY |
+| arm, take off to 10 m, fly 30 m north; pilot switches to Position mode; agent asks to land | SIH quadrotor | approvals asked for arm and takeoff; flew 31 m at 10 m; after the switch `land` refused with `pilot_override`, telemetry `control: pilot`, and the firmware's own end-of-run Return was refused too |
+| operator answers no to arming | SIH quadrotor | PX4 never armed; the vehicle module never received the command |
+| arm, drive 20 m north, return | Gazebo differential rover | approvals asked for arm and drive_to; drove 18.7 m out, returned |
+| pilot switches to Position mode 4 s into a 60 m drive | Gazebo differential rover | `drive_to` ended with `pilot_override` at 6.2 m; `rtl` refused afterwards; telemetry `control: pilot` |
+
+Two findings from these runs changed the code. PX4's SITL startup sets
+`COM_RC_IN_MODE` to 1 (MAVLink only), which the check rightly refuses: on a
+real vehicle that setting would lock the remote control out. And PX4's SIH
+Ackermann rover froze right after arming (PX4 logged "SIH lockstep: timed out
+waiting for actuator_outputs_sim", twice in two tries); the firmware reported
+the arm as successful anyway, because it did not insist on telemetry
+confirming it. It now fails with `arm_unconfirmed` unless telemetry reports
+the vehicle armed within 10 s. The rover results above therefore come from
+PX4's Gazebo rover instead.
+
+What simulation cannot show: real radios dropping out, GPS multipath, RC
+transmitters and kill switches (SIH has none; `RC_MAP_KILL_SW` was mapped only
+so the check could pass), wind, or a real airframe's behaviour.

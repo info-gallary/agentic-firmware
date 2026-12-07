@@ -42,7 +42,8 @@ WHAT THE SDK DOES FOR YOU
   it never crashes;
 * for ACTIONS (things that move hardware), screens every call BEFORE your
   function runs: declared argument bounds, the envelope's tool allow/deny
-  lists, and the simulation-only gate of this release. A refused call returns
+  lists, and the simulation-only gate (SDK actuators never drive real
+  hardware; only the PX4 vehicle modules have the real-vehicle checks). A refused call returns
   `denied_by: "safety_kernel"` and your function is never called. Every
   decision is written to the module's own log, which the agent cannot touch.
 
@@ -96,8 +97,9 @@ class Module:
         self.model = model
         self.version = version
         self.sim_compatible = sim_compatible
-        # This release never actuates real hardware, so an actuator module is
-        # not real-hardware compatible whatever its author intends.
+        # SDK actuators stay simulation-only: they do not get the real-vehicle
+        # checks (pre-arm, takeover) that the PX4 vehicle modules have, so an
+        # actuator module is not real-hardware compatible whatever its author intends.
         self.real_hw_compatible = (False if kind == "actuator"
                                    else (True if real_hw_compatible is None else real_hw_compatible))
         self.replaces = list(replaces)

@@ -10,13 +10,18 @@ The rules, in order:
   1. disabled in config                      -> skip
   2. auto_attach false and not enabled       -> skip
   3. sim mode and not sim_compatible         -> skip
-  4. hardware mode and actuating             -> skip (no real-hardware actuation in this release)
+  4. hardware mode and actuating, unless real-vehicle control was authorised
+     (config `actuation.real_vehicle: true` AND the per-run flag)  -> skip
   5. hardware mode and not real_hw_compatible-> skip
   6. hardware_required / hardware_any_of unmet -> skip, naming what is missing
   7. `binds`: one instance per device providing the capability;
      actuating modules bind at most ONE device (one vehicle per firmware)
   8. an actuating module bound to a MAVLink vehicle while the inventory
      carries a "may be real" warning           -> skip
+  9. hardware mode, actuating: the device must be a PX4 flight controller
+     confirmed over MAVLink and not simulated; the instance is started with
+     ATLASFW_REAL_VEHICLE=1, the only way a vehicle module commands a real
+     vehicle
 """
 from __future__ import annotations
 
@@ -86,7 +91,7 @@ def extra_manifests(entries: list[dict[str, Any]], base_dir: Path) -> tuple[list
 def plan(inventory: HardwareInventory, manifests: list[Manifest], *,
          disable: list[str] | None = None, enable: list[str] | None = None,
          base_env: dict[str, str] | None = None, module_env: dict[str, dict[str, str]] | None = None,
-         envelope_path: str | None = None) -> BindingPlan:
+         envelope_path: str | None = None, real_vehicle: bool = False) -> BindingPlan:
     result = BindingPlan()
     caps = inventory.capabilities
     disable, enable = set(disable or ()), set(enable or ())
@@ -103,8 +108,9 @@ def plan(inventory: HardwareInventory, manifests: list[Manifest], *,
         if mode == "sim" and not m.sim_compatible:
             result.skipped.append(Skip(m.name, "not sim_compatible"))
             continue
-        if mode == "hardware" and m.is_actuating:
-            result.skipped.append(Skip(m.name, "real-hardware actuation is not enabled in this release "
+        if mode == "hardware" and m.is_actuating and not real_vehicle:
+            result.skipped.append(Skip(m.name, "real-vehicle control is off: it needs actuation.real_vehicle: "
+                                               "true in the config AND --real-vehicle on the command line "
                                                "(see SAFETY.md); detection and perception still run"))
             continue
         if mode == "hardware" and not m.real_hw_compatible:
@@ -129,7 +135,17 @@ def plan(inventory: HardwareInventory, manifests: list[Manifest], *,
             devices = [None]
 
         for i, dev in enumerate(devices):
-            if m.is_actuating and dev is not None and dev.source == "mavlink" and inventory.warnings:
+            real = mode == "hardware" and m.is_actuating
+            if real and dev is None:
+                result.skipped.append(Skip(m.name, "an actuating module with no bound vehicle (e.g. an SDK "
+                                                   "payload module) stays simulation-only"))
+                continue
+            if real and not _px4_confirmed(dev):
+                result.skipped.append(Skip(m.name, "real-vehicle control needs a PX4 flight controller "
+                                                   f"confirmed over MAVLink; {dev.id} is not one"))
+                continue
+            if (m.is_actuating and not real and dev is not None and dev.source == "mavlink"
+                    and inventory.warnings):
                 result.skipped.append(Skip(m.name, "refusing to actuate a MAVLink vehicle that may be "
                                                    "real: " + inventory.warnings[0]))
                 continue
@@ -144,9 +160,18 @@ def plan(inventory: HardwareInventory, manifests: list[Manifest], *,
                 env["ATLASFW_ENVELOPE"] = str(envelope_path)
             env.update((module_env or {}).get(m.name, {}))
             env.update((module_env or {}).get(instance, {}))
+            # Set last, so no module_env entry can grant or fake it.
+            env.pop("ATLASFW_REAL_VEHICLE", None)
+            if real:
+                env["ATLASFW_REAL_VEHICLE"] = "1"
             result.bindings.append(Binding(instance, m, dev, env))
     _apply_replacements(result)
     return result
+
+
+def _px4_confirmed(dev: Device | None) -> bool:
+    return (dev is not None and dev.source == "mavlink" and not dev.simulated
+            and dev.confidence == "confirmed" and "px4-flight-controller" in dev.capabilities)
 
 
 def _apply_replacements(result: BindingPlan) -> None:

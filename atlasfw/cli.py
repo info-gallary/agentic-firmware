@@ -11,6 +11,8 @@
     atlasfw chat --provider P          boot and take tasks interactively
     atlasfw demo                       offline end-to-end run, no API key needed
     atlasfw demo --real-camera         a real camera gates a simulated flight
+    atlasfw preflight --real-vehicle   read a real PX4 vehicle's failsafe settings (no arming)
+    atlasfw run "TASK" --real-vehicle  command a REAL vehicle (see SAFETY.md)
     atlasfw new-module NAME            scaffold a module for your own model
     atlasfw attach model FILE          attach a model file (YOLO .onnx/.pt needs no code)
     atlasfw attach mcp NAME --url U    attach any MCP server (or --command "...")
@@ -152,8 +154,16 @@ def cmd_plan(args) -> int:
     from .firmware import build_plan
 
     cfg = _cfg(args)
+    real = bool(getattr(args, "real_vehicle", False))
+    if real:
+        from .realvehicle import RealVehicleError, authorize
+
+        try:
+            authorize(cfg)
+        except RealVehicleError as exc:
+            raise SystemExit(str(exc)) from exc
     inv = detect_all(cfg)
-    p, _ = build_plan(cfg, inv)
+    p, _ = build_plan(cfg, inv, real_vehicle=real)
     if args.json:
         print(json.dumps({"inventory": inv.to_dict(), "plan": p.to_dict()}, indent=2, default=str))
     else:
@@ -247,9 +257,18 @@ async def _session(args, cfg: Config, provider, tasks: list[str] | None, interac
     from .approval import terminal_approver
     from .firmware import Firmware
 
-    fw = Firmware(cfg, provider, approver=terminal_approver)
+    from .realvehicle import RealVehicleError
+
+    real = bool(getattr(args, "real_vehicle", False))
+    if real:
+        _real_banner(cfg)
+    fw = Firmware(cfg, provider, approver=terminal_approver, real_vehicle=real)
     try:
-        report = await fw.boot()
+        try:
+            report = await fw.boot()
+        except RealVehicleError as exc:
+            print(f"\n{exc}")
+            return 2
         _render_inventory(fw.inventory.to_dict())
         print()
         _render_plan(fw.plan.to_dict())
@@ -283,6 +302,66 @@ async def _session(args, cfg: Config, provider, tasks: list[str] | None, interac
         return 0
     finally:
         await fw.shutdown()
+
+
+def _real_banner(cfg: Config) -> None:
+    print("=" * 72)
+    print("  REAL VEHICLE CONTROL REQUESTED")
+    print(f"  config: {cfg.source or '(none)'}    envelope: {cfg.envelope_path()}")
+    print("  The firmware checks PX4's failsafes before every arm, and arm, takeoff and")
+    print("  drive_to wait for you to type 'yes'. Keep the remote control in hand: switching")
+    print("  to a manual mode makes the firmware stop commanding. Props off for first tests.")
+    print("=" * 72)
+    if not (sys.stdin and sys.stdin.isatty()):
+        print("  No terminal: nobody can approve arming, so every arm will be refused.")
+
+
+def cmd_preflight(args) -> int:
+    """Read-only: connect, read PX4's failsafe parameters and health, print the checklist."""
+    from .detect import detect_all
+    from .realvehicle import RealVehicleError, authorize
+    from .runtime.binder import _px4_confirmed
+    from .vehicle.base import BackendError
+    from .vehicle.mavsdk_backend import MavsdkBackend
+
+    if not args.real_vehicle:
+        raise SystemExit("preflight opens a MAVLink link to a real vehicle; pass --real-vehicle to confirm")
+    cfg = _cfg(args)
+    try:
+        envelope = authorize(cfg)
+    except RealVehicleError as exc:
+        raise SystemExit(str(exc)) from exc
+    inv = detect_all(cfg)
+    dev = inv.vehicle()
+    if not _px4_confirmed(dev):
+        _render_inventory(inv.to_dict())
+        raise SystemExit("\nno PX4 flight controller was confirmed over MAVLink on "
+                         f"{cfg.vehicle.get('mavlink')}")
+    vclass = inv.vehicle_class() or "multirotor"
+
+    async def go():
+        backend = MavsdkBackend(endpoint=dev.address.get("mavlink"), vehicle_class=vclass, real_vehicle=True)
+        try:
+            await backend.connect(timeout_s=30.0, require_position=False)
+            return await backend.preflight(envelope)
+        finally:
+            await backend.close()
+
+    try:
+        report = asyncio.run(go())
+    except BackendError as exc:
+        raise SystemExit(f"could not read the vehicle: {exc}") from exc
+    if args.json:
+        print(json.dumps({"vehicle": dev.id, "vehicle_class": vclass, **report.to_dict()}, indent=2))
+    else:
+        print(f"{dev.label} ({dev.id}), {vclass}; envelope {envelope.name}: radius "
+              f"{envelope.geofence_radius_m:g} m, ceiling {envelope.max_altitude_m:g} m\n")
+        for c in report.checks:
+            print(f"  [{'ok' if c.ok else 'FAIL'}] {c.name}: {c.detail}")
+        print("\nREADY: the firmware would allow arming (each arm still needs your 'yes')." if report.passed
+              else "\nNOT READY: fix the FAIL lines on the vehicle (e.g. in QGroundControl). "
+                   "The firmware never changes parameters.")
+    return 0 if report.passed else 1
 
 
 def cmd_run(args) -> int:
@@ -333,8 +412,7 @@ def _demo_real_camera(args) -> int:
     from .providers import ScriptedProvider
 
     if args.mode not in (None, "sim"):
-        raise SystemExit("--real-camera flies the simulated vehicle, so it runs in sim mode; "
-                         "hardware mode never actuates")
+        raise SystemExit("--real-camera flies the simulated vehicle, so it runs in sim mode")
     args.mode = "sim"
     has_config = bool(args.config or os.environ.get("ATLASFW_CONFIG") or Path("atlasfw.yaml").exists())
     cfg = _cfg(args)
@@ -443,6 +521,11 @@ def build_parser() -> argparse.ArgumentParser:
             sp.add_argument("--no-mavlink", action="store_true", help="skip MAVLink detection")
             sp.add_argument("--envelope", help="safety envelope JSON")
 
+    def real(sp):
+        sp.add_argument("--real-vehicle", action="store_true",
+                        help="command a REAL vehicle this run (also needs mode: hardware, "
+                             "actuation.real_vehicle: true and an explicit envelope; see SAFETY.md)")
+
     def llm(sp):
         sp.add_argument("--provider", help="see `atlasfw providers`")
         sp.add_argument("--model")
@@ -460,7 +543,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("plan", help="show which modules bind to the detected hardware")
     common(sp)
+    real(sp)
     sp.set_defaults(fn=cmd_plan)
+
+    sp = sub.add_parser("preflight", help="read a real PX4 vehicle's failsafe settings (never arms)")
+    common(sp)
+    real(sp)
+    sp.set_defaults(fn=cmd_preflight)
 
     sp = sub.add_parser("stack", help="the five layers and the matching model registry")
     common(sp)
@@ -482,11 +571,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("run", help="boot and accomplish one task")
     sp.add_argument("task")
     common(sp)
+    real(sp)
     llm(sp)
     sp.set_defaults(fn=cmd_run)
 
     sp = sub.add_parser("chat", help="boot and take tasks interactively")
     common(sp)
+    real(sp)
     llm(sp)
     sp.set_defaults(fn=cmd_chat)
 

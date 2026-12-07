@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "atlas-firmware"
 version = "0.1.0"
-description = "Agentic companion-computer firmware for PX4 drones and rovers: detects the hardware, binds MCP modules and models to it, and lets any LLM work through a safety kernel. Vehicle control is simulation-only in this release."
+description = "Agentic companion-computer firmware for PX4 drones and rovers: detects the hardware, binds MCP modules and models to it, and lets any LLM work through a safety kernel. Real-vehicle control is opt-in and safeguarded."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

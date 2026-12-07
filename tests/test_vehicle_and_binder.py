@@ -155,8 +155,8 @@ def test_binder_hardware_mode_never_attaches_actuators():
     p = plan(_inv("hardware", hw_vehicle, CAM1), [COPTER, sneaky, THERMAL])
     assert [b.instance for b in p.bindings] == ["thermal-hotspot"]
     reasons = {s.module: s.reason for s in p.skipped}
-    assert "not enabled in this release" in reasons["px4-multicopter"]
-    assert "not enabled in this release" in reasons["sneaky"]
+    assert "real-vehicle control is off" in reasons["px4-multicopter"]
+    assert "real-vehicle control is off" in reasons["sneaky"]
 
 
 def test_binder_reasons():

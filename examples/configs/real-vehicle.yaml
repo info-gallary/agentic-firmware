@@ -1,0 +1,29 @@
+# A REAL PX4 drone or rover, commanded by the agent. Read SAFETY.md and
+# docs/REAL_HARDWARE.md first; first runs with propellers off.
+#
+# Nothing moves unless BOTH this file says actuation.real_vehicle: true AND
+# the command line says --real-vehicle. Before every arm the firmware reads
+# PX4's failsafe parameters and refuses if they are off; arm, takeoff and
+# drive_to each wait for you to type "yes"; switching to a manual mode on the
+# remote control makes the firmware stop commanding for the rest of the run.
+#
+#   atlasfw preflight -c examples/configs/real-vehicle.yaml --real-vehicle
+#   atlasfw run -c examples/configs/real-vehicle.yaml --real-vehicle \
+#       --provider ollama --model qwen3:4b "Take off to 3 m, hold 10 s, land."
+mode: hardware
+vehicle:
+  # Pick the line for your wiring (docs/REAL_HARDWARE.md, "Connecting"):
+  mavlink: "udpin://0.0.0.0:14540"         # companion computer via mavlink-router
+  # mavlink: "serial:///dev/ttyAMA0:921600"  # companion computer on TELEM2, no router
+  # mavlink: "serial://COM5:57600"           # laptop + SiK telemetry radio (Windows)
+  # mavlink: "serial:///dev/ttyUSB0:57600"   # laptop + SiK telemetry radio (Linux)
+detect: {mavlink_listen_s: 5, usb: true, compute: true, gazebo: false}
+actuation:
+  real_vehicle: true
+safety:
+  # Write one for your site. PX4's own fence must be at least as large
+  # (GF_MAX_HOR_DIST >= geofence_radius_m, GF_MAX_VER_DIST >= max_altitude_m).
+  envelope: ../envelopes/first-flight.json
+approval:
+  require: []            # arm, takeoff and drive_to always ask on a real vehicle
+agent: {max_steps: 40}

@@ -1,7 +1,8 @@
 # A real vehicle on the bench: detection and perception only.
-# This release never actuates real hardware -- vehicle modules do not attach
-# in hardware mode. Use it to confirm the firmware sees your flight
-# controller, cameras and sensors, and to test your models on real frames.
+# Vehicle modules do not attach: this config does not set
+# actuation.real_vehicle (real-vehicle.yaml does). Use it to confirm the
+# firmware sees your flight controller, cameras and sensors, and to test
+# your models on real frames.
 #   atlasfw detect -c examples/configs/hardware-bench.yaml
 mode: hardware
 vehicle:
