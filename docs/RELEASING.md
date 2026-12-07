@@ -5,11 +5,11 @@ using PyPI Trusted Publishing, so no API token is stored anywhere.
 
 ## One-time setup
 
-1. **GitHub.** Create the repository `info-gallary/atlas-firmware` (public,
-   empty: no README, licence or .gitignore, since the repo already has them) and push:
+1. **GitHub.** The repository `info-gallary/agentic-firmware` (public,
+   created empty) is the push target:
 
    ```bash
-   git remote add origin https://github.com/info-gallary/atlas-firmware.git
+   git remote add origin https://github.com/info-gallary/agentic-firmware.git
    git push -u origin main
    ```
 
@@ -24,7 +24,7 @@ using PyPI Trusted Publishing, so no API token is stored anywhere.
    |---|---|
    | PyPI project name | `atlas-firmware` |
    | Owner | `info-gallary` |
-   | Repository name | `atlas-firmware` |
+   | Repository name | `agentic-firmware` |
    | Workflow name | `release.yml` |
    | Environment name | `pypi` |
 

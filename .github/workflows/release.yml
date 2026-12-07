@@ -3,7 +3,7 @@ name: release
 # Publishes to PyPI when a version tag is pushed. Uses PyPI Trusted Publishing:
 # no token is stored anywhere. One-time setup on pypi.org (Publishing > add a
 # pending publisher): project atlas-firmware, owner info-gallary, repository
-# atlas-firmware, workflow release.yml, environment pypi.
+# agentic-firmware, workflow release.yml, environment pypi.
 on:
   push:
     tags: ["v*"]

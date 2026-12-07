@@ -37,8 +37,8 @@ serial = ["pyserial>=3.5"]
 dev = ["pytest>=8"]
 
 [project.urls]
-Homepage = "https://github.com/info-gallary/atlas-firmware"
-Issues = "https://github.com/info-gallary/atlas-firmware/issues"
+Homepage = "https://github.com/info-gallary/agentic-firmware"
+Issues = "https://github.com/info-gallary/agentic-firmware/issues"
 
 [project.scripts]
 atlasfw = "atlasfw.cli:main"

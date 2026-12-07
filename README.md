@@ -13,13 +13,13 @@ estimate each one's GPS position, confirm it from 15 m, then come home and repor
 
 > **v0.1: vehicle control runs in simulation** (built-in simulator, or PX4
 > SITL + Gazebo). On a real vehicle, detection and perception work, and
-> movement is deliberately disabled. See [SAFETY.md](https://github.com/info-gallary/atlas-firmware/blob/main/SAFETY.md).
+> movement is deliberately disabled. See [SAFETY.md](https://github.com/info-gallary/agentic-firmware/blob/main/SAFETY.md).
 
-![Concept: one agent switching between RGB, lidar, thermal and hyperspectral sensors](https://github.com/info-gallary/atlas-firmware/raw/main/docs/media/concept.gif)
+![Concept: one agent switching between RGB, lidar, thermal and hyperspectral sensors](https://github.com/info-gallary/agentic-firmware/raw/main/docs/media/concept.gif)
 
-*Concept animation ([full video](https://github.com/info-gallary/atlas-firmware/blob/main/docs/media/concept.mp4)). It shows where the project is
+*Concept animation ([full video](https://github.com/info-gallary/agentic-firmware/blob/main/docs/media/concept.mp4)). It shows where the project is
 going. The detections, confidences and millisecond figures on screen are animated, not measurements.
-What ships today is listed below; measured numbers are in [benchmarks/](https://github.com/info-gallary/atlas-firmware/blob/main/benchmarks/README.md).*
+What ships today is listed below; measured numbers are in [benchmarks/](https://github.com/info-gallary/agentic-firmware/blob/main/benchmarks/README.md).*
 
 | In the concept | In this release |
 |---|---|
@@ -59,7 +59,7 @@ atlasfw stack --no-mavlink       # the five layers here, and the models that fit
 atlasfw demo --no-mavlink        # scripted survey: take off, search, find the fire, land
 ```
 
-From source: `git clone https://github.com/info-gallary/atlas-firmware` and `pip install -e ".[dev]"`.
+From source: `git clone https://github.com/info-gallary/agentic-firmware` and `pip install -e ".[dev]"`.
 
 Then with a model (cloud or local):
 
@@ -71,7 +71,7 @@ atlasfw chat --sim-vehicle rover --provider ollama --model qwen3:4b      # free,
 ```
 
 Paid providers refuse to send anything until you set `--max-usd` or
-`--max-calls`. More tasks to try: [examples/TASKS.md](https://github.com/info-gallary/atlas-firmware/blob/main/examples/TASKS.md).
+`--max-calls`. More tasks to try: [examples/TASKS.md](https://github.com/info-gallary/agentic-firmware/blob/main/examples/TASKS.md).
 
 ## Attach your model
 
@@ -100,7 +100,7 @@ if __name__ == "__main__":
     mod.run()
 ```
 
-Guides: [docs/MODELS.md](https://github.com/info-gallary/atlas-firmware/blob/main/docs/MODELS.md) · [docs/SDK.md](https://github.com/info-gallary/atlas-firmware/blob/main/docs/SDK.md).
+Guides: [docs/MODELS.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/MODELS.md) · [docs/SDK.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/SDK.md).
 
 ## Control your own hardware
 
@@ -118,7 +118,7 @@ def release(count: int = 1) -> dict: ...
 def lock() -> dict: ...
 ```
 
-See [examples/modules/payload-drop](https://github.com/info-gallary/atlas-firmware/blob/main/examples/modules/payload-drop/server.py).
+See [examples/modules/payload-drop](https://github.com/info-gallary/agentic-firmware/blob/main/examples/modules/payload-drop/server.py).
 
 ## Drone or rover, detected automatically
 
@@ -132,7 +132,7 @@ See [examples/modules/payload-drop](https://github.com/info-gallary/atlas-firmwa
 
 A quadrotor binds `px4-multicopter`; a rover binds `px4-rover`. Same agent,
 same models, no configuration change. The agent is told how each device was
-identified. Details: [docs/HARDWARE.md](https://github.com/info-gallary/atlas-firmware/blob/main/docs/HARDWARE.md).
+identified. Details: [docs/HARDWARE.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/HARDWARE.md).
 
 ## Built for complex tasks
 
@@ -171,7 +171,7 @@ identified. Details: [docs/HARDWARE.md](https://github.com/info-gallary/atlas-fi
 Native Anthropic, plus OpenAI-compatible adapters for OpenAI, Google Gemini,
 xAI, Mistral, DeepSeek, Groq, Together, OpenRouter, Fireworks, Cerebras, and
 local Ollama, LM Studio and vLLM, or any custom endpoint:
-[docs/PROVIDERS.md](https://github.com/info-gallary/atlas-firmware/blob/main/docs/PROVIDERS.md).
+[docs/PROVIDERS.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/PROVIDERS.md).
 
 ## With PX4 SITL + Gazebo
 
@@ -182,7 +182,7 @@ atlasfw run "..." -c examples/configs/px4-sitl.yaml --provider openai --model <m
 
 The vehicle module talks MAVSDK to PX4 exactly as it would to a real vehicle
 (`pip install -e ".[px4]"`). Deploying on a companion computer:
-[docs/DEPLOY.md](https://github.com/info-gallary/atlas-firmware/blob/main/docs/DEPLOY.md).
+[docs/DEPLOY.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/DEPLOY.md).
 
 ## Project layout
 
@@ -209,7 +209,7 @@ python -m pytest            # offline: no simulator, no network, no keys
 ```
 
 `benchmarks/` reproduces the published measurements.
-See [CONTRIBUTING.md](https://github.com/info-gallary/atlas-firmware/blob/main/CONTRIBUTING.md) and [docs/ARCHITECTURE.md](https://github.com/info-gallary/atlas-firmware/blob/main/docs/ARCHITECTURE.md).
+See [CONTRIBUTING.md](https://github.com/info-gallary/agentic-firmware/blob/main/CONTRIBUTING.md) and [docs/ARCHITECTURE.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/ARCHITECTURE.md).
 
 ## Licence
 
