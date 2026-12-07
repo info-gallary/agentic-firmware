@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1",
+  "name": "payload-drop",
+  "kind": "actuator",
+  "version": "0.1.0",
+  "description": "Releases up to two payloads (e.g. rescue kits) from a latch under the drone.",
+  "hardware_required": [
+    "multirotor"
+  ],
+  "hardware_any_of": [],
+  "binds": null,
+  "model": null,
+  "tools": [
+    "payload_status",
+    "unlock",
+    "release",
+    "lock"
+  ],
+  "capabilities": [
+    "payload-drop.payload_status",
+    "payload-drop.unlock",
+    "payload-drop.release",
+    "payload-drop.lock"
+  ],
+  "replaces": [],
+  "approval_required": [
+    "release"
+  ],
+  "deescalating_tools": [
+    "lock"
+  ],
+  "sim_compatible": true,
+  "real_hw_compatible": false,
+  "safety_class": "actuating",
+  "auto_attach": true,
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": {}
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.1",
+  "name": "{{name}}",
+  "kind": "{{kind}}",
+  "version": "0.1.0",
+  "description": "TODO: one sentence on what this model does and what it returns.",
+  "hardware_required": {{requires_json}},
+  "binds": {{binds_json}},
+  "model": {
+    "name": "TODO: model name and version",
+    "format": "{{model_format}}",
+    "source": "TODO: where the weights come from (path, URL, or hub id)",
+    "license": "TODO: the model's licence -- check it permits your use"
+  },
+  "tools": ["predict"],
+  "capabilities": ["model.{{name}}.predict"],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "auto_attach": true,
+  "safety_class": "passive",
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": ["server.py"],
+    "env": {}
+  }
+}

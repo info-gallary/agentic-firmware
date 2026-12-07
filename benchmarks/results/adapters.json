@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-05",
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "image": "skimage astronaut 512x512",
+  "adapters": {
+    "depth-anything": {
+      "ok": true,
+      "first_call_s": 10.9,
+      "median_ms": 109.9,
+      "max_ms": 123.5,
+      "n": 20,
+      "example": {
+        "nearness": {
+          "top_left": 0.106,
+          "top_centre": 0.179,
+          "top_right": 0.062,
+          "middle_left": 0.274,
+          "middle_centre": 0.256,
+          "middle_right": 0.065,
+          "bottom_left": 0.423,
+          "bottom_centre": 0.493,
+          "bottom_right": 0.772
+        },
+        "nearest_region": "bottom_right"
+      }
+    },
+    "grounding-dino": {
+      "ok": true,
+      "first_call_s": 2.1,
+      "median_ms": 885.9,
+      "max_ms": 909.7,
+      "n": 20,
+      "example": {
+        "detections": [
+          {
+            "label": "flag",
+            "confidence": 0.863,
+            "box_norm": [
+              0.0002,
+              0.0002,
+              0.19,
+              0.9998
+            ],
+            "center_offset": [
+              -0.8079,
+              0.002
+            ]
+          },
+          {
+            "label": "person",
+            "confidence": 0.862,
+            "box_norm": [
+              0.0355,
+              0.0285,
+              0.7137,
+              1.0
+            ],
+            "center_offset": [
+              -0.2488,
+              0.0305
+            ]
+          },
+          {
+            "label": "helmet",
+            "confidence": 0.806,
+            "box_norm": [
+              0.5395,
+              0.6693,
+              0.9976,
+              0.9994
+            ],
+            "center_offset": [
+              0.539,
+              0.6706
+            ]
+          },
+          {
+            "label": "helmet",
+            "confidence": 0.605,
+            "box_norm": [
+              0.2191,
+              0.2884,
+              0.5981,
+              0.5778
+            ],
+            "center_offset": [
+              -0.1808,
+              -0.1318
+            ]
+          },
+          {
+            "label": "person",
+            "confidence": 0.306,
+            "box_norm": [
+              0.56,
+              0.6734,
+              0.6287,
+              0.7302
+            ],
+            "center_offset": [
+              0.1906,
+              0.4056
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

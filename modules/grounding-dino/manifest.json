@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.1",
+  "name": "grounding-dino",
+  "kind": "perception",
+  "version": "0.1.0",
+  "description": "Open-vocabulary detection: name things ('smoke', 'person', 'vehicle') and get boxes.",
+  "hardware_required": [
+    "rgb-camera"
+  ],
+  "hardware_any_of": [],
+  "binds": "rgb-camera",
+  "model": {
+    "name": "Grounding DINO Tiny",
+    "format": "hf",
+    "source": "IDEA-Research/grounding-dino-tiny",
+    "license": "Apache-2.0"
+  },
+  "tools": [
+    "detect_prompted"
+  ],
+  "capabilities": [
+    "grounding-dino.detect_prompted"
+  ],
+  "replaces": [],
+  "approval_required": [],
+  "deescalating_tools": [],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "safety_class": "passive",
+  "auto_attach": false,
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": {}
+  }
+}

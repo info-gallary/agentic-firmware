@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.1",
+  "name": "rgb-detector",
+  "kind": "perception",
+  "version": "0.1.0",
+  "description": "Visible-light camera plus an object detector (colour segmentation by default; YOLO ONNX or Ultralytics when a model is configured). Returns labelled boxes, never pixels.",
+  "hardware_required": ["rgb-camera"],
+  "binds": "rgb-camera",
+  "model": {
+    "name": "configurable: builtin colour segmentation | YOLO ONNX | Ultralytics",
+    "format": "builtin",
+    "source": "ATLASFW_DETECTOR / ATLASFW_MODEL_PATH",
+    "license": "builtin: Apache-2.0; bring-your-own model: its own licence"
+  },
+  "tools": ["capture_frame", "detect_objects"],
+  "capabilities": ["perception.rgb.capture", "perception.rgb.detect"],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "auto_attach": true,
+  "safety_class": "passive",
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": ["server.py"],
+    "env": {}
+  }
+}

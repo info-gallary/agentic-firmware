@@ -1,0 +1,11 @@
+# Built-in simulator: a multirotor with RGB, thermal and hyperspectral cameras
+# over the search-and-rescue scenario. No PX4, no hardware.
+#   atlasfw chat -c examples/configs/drone-sim.yaml --provider anthropic --max-usd 2
+mode: sim
+sim:
+  vehicle: multirotor
+  sensors: [rgb-camera, thermal-camera, hyperspectral-camera]
+  world: ../worlds/search_and_rescue.yaml
+detect: {mavlink: false}
+safety: {envelope: ../envelopes/default.json}
+agent: {max_steps: 150}

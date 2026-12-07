@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+runs/
+.pytest_cache/
+.env
+*.onnx
+*.pt
+!templates/**/.gitkeep
+# Internal working notes, never published
+CLAUDE.md

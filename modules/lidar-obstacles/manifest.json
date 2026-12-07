@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.1",
+  "name": "lidar-obstacles",
+  "kind": "perception",
+  "version": "0.1.0",
+  "description": "Planar lidar: distance to obstacles around the vehicle. Bearings are degrees clockwise from the vehicle's heading (0 ahead, 90 right, -90 left).",
+  "hardware_required": [
+    "lidar"
+  ],
+  "hardware_any_of": [],
+  "binds": "lidar",
+  "model": {
+    "name": "range clustering (classical)",
+    "format": "builtin",
+    "license": "Apache-2.0"
+  },
+  "tools": [
+    "scan_clearance",
+    "find_obstacles"
+  ],
+  "capabilities": [
+    "lidar-obstacles.scan_clearance",
+    "lidar-obstacles.find_obstacles"
+  ],
+  "replaces": [],
+  "approval_required": [],
+  "deescalating_tools": [],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "safety_class": "passive",
+  "auto_attach": true,
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": {}
+  }
+}

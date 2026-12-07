@@ -1,0 +1,15 @@
+# A real vehicle on the bench: detection and perception only.
+# This release never actuates real hardware -- vehicle modules do not attach
+# in hardware mode. Use it to confirm the firmware sees your flight
+# controller, cameras and sensors, and to test your models on real frames.
+#   atlasfw detect -c examples/configs/hardware-bench.yaml
+mode: hardware
+vehicle:
+  # mavlink-router endpoint (recommended), or serial:///dev/ttyAMA0:921600 with pyserial.
+  mavlink: "udpin://0.0.0.0:14540"
+detect: {mavlink_listen_s: 4, usb: true, compute: true}
+hardware: []
+#  - id: hsi0
+#    label: Hyperspectral imager (GigE)
+#    capabilities: [hyperspectral-camera]
+#    address: {envi_dir: /data/hsi}

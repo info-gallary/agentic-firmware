@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.1",
+  "name": "mission-tools",
+  "kind": "utility",
+  "version": "0.1.0",
+  "description": "Exact navigation math: offsets, distance/bearing, survey patterns, image-to-ground projection. Use these instead of computing coordinates yourself.",
+  "hardware_required": [],
+  "hardware_any_of": [],
+  "binds": null,
+  "model": null,
+  "tools": [
+    "offset_position",
+    "distance_bearing",
+    "survey_pattern",
+    "image_point_to_ground"
+  ],
+  "capabilities": [
+    "mission-tools.offset_position",
+    "mission-tools.distance_bearing",
+    "mission-tools.survey_pattern",
+    "mission-tools.image_point_to_ground"
+  ],
+  "replaces": [],
+  "approval_required": [],
+  "deescalating_tools": [],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "safety_class": "passive",
+  "auto_attach": true,
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": {}
+  }
+}

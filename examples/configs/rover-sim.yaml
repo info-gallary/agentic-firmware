@@ -1,0 +1,9 @@
+# Built-in simulator: a ground rover with forward-looking RGB and thermal cameras.
+#   atlasfw chat -c examples/configs/rover-sim.yaml --provider ollama --model qwen3
+mode: sim
+sim:
+  vehicle: rover
+  sensors: [rgb-camera, thermal-camera]
+  world: ../worlds/search_and_rescue.yaml
+detect: {mavlink: false}
+safety: {envelope: ../envelopes/default.json}

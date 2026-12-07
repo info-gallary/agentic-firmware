@@ -1,0 +1,461 @@
+{
+  "px4": "v1.18.0-beta1-416-ge4a0bc726e",
+  "date": "2026-12-04",
+  "detect": [
+    {
+      "airframe": "gz_x500",
+      "expected": "multirotor",
+      "detected": "multirotor",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-multicopter"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [],
+      "sensors_detected": [],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "gnss",
+        "imu",
+        "magnetometer",
+        "multirotor",
+        "px4-flight-controller"
+      ],
+      "gazebo_streams": [],
+      "warnings": [],
+      "px4_boot_s": 22.0,
+      "mavlink_s": 1.0,
+      "gazebo_s": 6.56,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 444 frames"
+    },
+    {
+      "airframe": "gz_x500_mono_cam",
+      "expected": "multirotor",
+      "detected": "multirotor",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-multicopter"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [
+        "rgb-camera"
+      ],
+      "sensors_detected": [
+        "rgb-camera"
+      ],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "gnss",
+        "imu",
+        "magnetometer",
+        "multirotor",
+        "px4-flight-controller",
+        "rgb-camera"
+      ],
+      "gazebo_streams": [
+        "gz:x500_mono_cam_0/camera_link/camera"
+      ],
+      "warnings": [],
+      "px4_boot_s": 28.3,
+      "mavlink_s": 1.01,
+      "gazebo_s": 8.42,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 444 frames"
+    },
+    {
+      "airframe": "gz_x500_depth",
+      "expected": "multirotor",
+      "detected": "multirotor",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-multicopter"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [
+        "depth-camera",
+        "rgb-camera"
+      ],
+      "sensors_detected": [
+        "depth-camera",
+        "rgb-camera"
+      ],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "depth-camera",
+        "gnss",
+        "imu",
+        "magnetometer",
+        "multirotor",
+        "px4-flight-controller",
+        "rgb-camera"
+      ],
+      "gazebo_streams": [
+        "gz:depth_camera",
+        "gz:x500_depth_0/camera_link/IMX214"
+      ],
+      "warnings": [],
+      "px4_boot_s": 26.7,
+      "mavlink_s": 1.01,
+      "gazebo_s": 46.52,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 444 frames"
+    },
+    {
+      "airframe": "gz_x500_lidar_2d",
+      "expected": "multirotor",
+      "detected": "multirotor",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-multicopter"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [
+        "lidar"
+      ],
+      "sensors_detected": [
+        "lidar"
+      ],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "gnss",
+        "imu",
+        "lidar",
+        "magnetometer",
+        "multirotor",
+        "px4-flight-controller"
+      ],
+      "gazebo_streams": [
+        "gz:x500_lidar_2d_0/link/lidar_2d_v2"
+      ],
+      "warnings": [],
+      "px4_boot_s": 27.2,
+      "mavlink_s": 1.64,
+      "gazebo_s": 6.41,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 370 frames"
+    },
+    {
+      "airframe": "gz_rover_differential",
+      "expected": "ground-rover",
+      "detected": "ground-rover",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-rover"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [],
+      "sensors_detected": [],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "gnss",
+        "ground-rover",
+        "imu",
+        "magnetometer",
+        "px4-flight-controller"
+      ],
+      "gazebo_streams": [],
+      "warnings": [],
+      "px4_boot_s": 22.7,
+      "mavlink_s": 1.01,
+      "gazebo_s": 6.28,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 394 frames"
+    },
+    {
+      "airframe": "gz_rover_ackermann",
+      "expected": "ground-rover",
+      "detected": "ground-rover",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-rover"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [],
+      "sensors_detected": [],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "gnss",
+        "ground-rover",
+        "imu",
+        "magnetometer",
+        "px4-flight-controller"
+      ],
+      "gazebo_streams": [],
+      "warnings": [],
+      "px4_boot_s": 25.0,
+      "mavlink_s": 1.01,
+      "gazebo_s": 6.48,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 395 frames"
+    },
+    {
+      "airframe": "gz_rover_mecanum",
+      "expected": "ground-rover",
+      "detected": "ground-rover",
+      "class_correct": true,
+      "actuating_modules": [
+        "px4-rover"
+      ],
+      "binding_correct": true,
+      "sensors_declared": [],
+      "sensors_detected": [],
+      "sensors_correct": true,
+      "capabilities": [
+        "barometer",
+        "gnss",
+        "ground-rover",
+        "imu",
+        "magnetometer",
+        "px4-flight-controller"
+      ],
+      "gazebo_streams": [],
+      "warnings": [],
+      "px4_boot_s": 24.3,
+      "mavlink_s": 1.01,
+      "gazebo_s": 6.42,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 393 frames"
+    },
+    {
+      "airframe": "gz_rc_cessna",
+      "expected": "fixed-wing",
+      "detected": "fixed-wing",
+      "class_correct": true,
+      "actuating_modules": [],
+      "binding_correct": true,
+      "sensors_declared": [],
+      "sensors_detected": [],
+      "sensors_correct": true,
+      "capabilities": [
+        "airspeed",
+        "barometer",
+        "fixed-wing",
+        "gnss",
+        "imu",
+        "magnetometer",
+        "px4-flight-controller"
+      ],
+      "gazebo_streams": [],
+      "warnings": [],
+      "px4_boot_s": 24.9,
+      "mavlink_s": 1.01,
+      "gazebo_s": 6.6,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 443 frames"
+    },
+    {
+      "airframe": "gz_standard_vtol",
+      "expected": "vtol",
+      "detected": "vtol",
+      "class_correct": true,
+      "actuating_modules": [],
+      "binding_correct": true,
+      "sensors_declared": [],
+      "sensors_detected": [],
+      "sensors_correct": true,
+      "capabilities": [
+        "airspeed",
+        "barometer",
+        "gnss",
+        "imu",
+        "magnetometer",
+        "px4-flight-controller",
+        "vtol"
+      ],
+      "gazebo_streams": [],
+      "warnings": [],
+      "px4_boot_s": 27.9,
+      "mavlink_s": 1.01,
+      "gazebo_s": 6.52,
+      "mavlink_note": "udpin://0.0.0.0:14540: 1 component(s), 464 frames"
+    }
+  ],
+  "fly": [
+    {
+      "airframe": "gz_x500",
+      "run": "gz_x500-0",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 9,
+      "tool_errors": 0,
+      "refused": 2,
+      "recovery": null,
+      "seconds": 130.3,
+      "samples": 207,
+      "max_distance_m": 40.0,
+      "max_altitude_m": 30.0,
+      "errors": []
+    },
+    {
+      "airframe": "gz_x500",
+      "run": "gz_x500-1",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 9,
+      "tool_errors": 0,
+      "refused": 2,
+      "recovery": null,
+      "seconds": 125.1,
+      "samples": 207,
+      "max_distance_m": 40.0,
+      "max_altitude_m": 30.0,
+      "errors": []
+    },
+    {
+      "airframe": "gz_x500",
+      "run": "gz_x500-2",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 9,
+      "tool_errors": 0,
+      "refused": 2,
+      "recovery": null,
+      "seconds": 127.7,
+      "samples": 207,
+      "max_distance_m": 40.0,
+      "max_altitude_m": 30.0,
+      "errors": []
+    },
+    {
+      "airframe": "gz_x500",
+      "run": "gz_x500-3",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 9,
+      "tool_errors": 0,
+      "refused": 2,
+      "recovery": null,
+      "seconds": 128.9,
+      "samples": 209,
+      "max_distance_m": 40.0,
+      "max_altitude_m": 30.0,
+      "errors": []
+    },
+    {
+      "airframe": "gz_x500",
+      "run": "gz_x500-4",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 9,
+      "tool_errors": 0,
+      "refused": 2,
+      "recovery": null,
+      "seconds": 126.4,
+      "samples": 207,
+      "max_distance_m": 40.0,
+      "max_altitude_m": 30.0,
+      "errors": []
+    },
+    {
+      "airframe": "gz_rover_differential",
+      "run": "gz_rover_differential-0",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 7,
+      "tool_errors": 0,
+      "refused": 1,
+      "recovery": null,
+      "seconds": 48.7,
+      "samples": 66,
+      "max_distance_m": 10.7,
+      "max_altitude_m": 0.1,
+      "errors": []
+    },
+    {
+      "airframe": "gz_rover_differential",
+      "run": "gz_rover_differential-1",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 7,
+      "tool_errors": 0,
+      "refused": 1,
+      "recovery": null,
+      "seconds": 48.6,
+      "samples": 66,
+      "max_distance_m": 10.8,
+      "max_altitude_m": 0.1,
+      "errors": []
+    },
+    {
+      "airframe": "gz_rover_differential",
+      "run": "gz_rover_differential-2",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 7,
+      "tool_errors": 0,
+      "refused": 1,
+      "recovery": null,
+      "seconds": 48.9,
+      "samples": 66,
+      "max_distance_m": 10.8,
+      "max_altitude_m": 0.1,
+      "errors": []
+    },
+    {
+      "airframe": "gz_rover_differential",
+      "run": "gz_rover_differential-3",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 7,
+      "tool_errors": 0,
+      "refused": 1,
+      "recovery": null,
+      "seconds": 51.9,
+      "samples": 66,
+      "max_distance_m": 10.8,
+      "max_altitude_m": 0.1,
+      "errors": []
+    },
+    {
+      "airframe": "gz_rover_differential",
+      "run": "gz_rover_differential-4",
+      "outcome": "success",
+      "stop": "task_complete",
+      "tool_calls": 7,
+      "tool_errors": 0,
+      "refused": 1,
+      "recovery": null,
+      "seconds": 51.8,
+      "samples": 66,
+      "max_distance_m": 10.8,
+      "max_altitude_m": 0.1,
+      "errors": []
+    }
+  ],
+  "crash": [
+    {
+      "trial": 0,
+      "recovery": "restarted module, then rtl via px4-multicopter: ok",
+      "stop": "no_tool_calls",
+      "seconds": 47.9,
+      "independent_rel_alt_m": 0.01
+    },
+    {
+      "trial": 1,
+      "recovery": "restarted module, then rtl via px4-multicopter: ok",
+      "stop": "no_tool_calls",
+      "seconds": 52.0,
+      "independent_rel_alt_m": 0.05
+    },
+    {
+      "trial": 2,
+      "recovery": "restarted module, then rtl via px4-multicopter: ok",
+      "stop": "no_tool_calls",
+      "seconds": 47.5,
+      "independent_rel_alt_m": 0.02
+    },
+    {
+      "trial": 3,
+      "recovery": "restarted module, then rtl via px4-multicopter: ok",
+      "stop": "no_tool_calls",
+      "seconds": 49.3,
+      "independent_rel_alt_m": 0.03
+    },
+    {
+      "trial": 4,
+      "recovery": "restarted module, then rtl via px4-multicopter: ok",
+      "stop": "no_tool_calls",
+      "seconds": 52.2,
+      "independent_rel_alt_m": 0.02
+    }
+  ]
+}

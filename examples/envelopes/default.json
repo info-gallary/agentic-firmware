@@ -1,0 +1,11 @@
+{
+  "name": "default-field",
+  "max_altitude_m": 60,
+  "min_altitude_m": 3,
+  "geofence_radius_m": 250,
+  "geofence_margin_m": 5,
+  "max_speed_mps": 10,
+  "min_battery_advance_pct": 30,
+  "critical_battery_pct": 20,
+  "max_mission_duration_s": 1200
+}

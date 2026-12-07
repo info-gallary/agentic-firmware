@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.1",
+  "name": "leaf-health",
+  "kind": "perception",
+  "version": "0.1.0",
+  "description": "Estimates how much of the camera view is healthy vegetation (excess-green index).",
+  "hardware_required": [
+    "rgb-camera"
+  ],
+  "hardware_any_of": [],
+  "binds": "rgb-camera",
+  "model": {
+    "name": "excess-green index (classical)",
+    "format": "builtin",
+    "license": "Apache-2.0"
+  },
+  "tools": [
+    "assess_vegetation"
+  ],
+  "capabilities": [
+    "leaf-health.assess_vegetation"
+  ],
+  "replaces": [],
+  "approval_required": [],
+  "deescalating_tools": [],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "safety_class": "passive",
+  "auto_attach": true,
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": {}
+  }
+}

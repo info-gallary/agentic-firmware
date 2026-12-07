@@ -1,0 +1,28 @@
+# {{name}}
+
+TODO: what this model does, in one paragraph.
+
+| | |
+|---|---|
+| kind | `{{kind}}` |
+| binds | {{binds_md}} |
+| hardware required | {{requires_md}} |
+| model format | `{{model_format}}` |
+| tools | `predict` |
+
+## Setup
+
+1. Put the weights at `model/model.{{model_ext}}`, or set `ATLASFW_MODEL_PATH`.
+2. Implement `load_model()` and `infer()` in `server.py`.
+3. Run the tests: `python -m pytest tests -q`.
+4. Check it attaches: `atlasfw plan` lists it as bound when the hardware above is present.
+
+## Status
+
+* Simulation: TODO
+* Real hardware: TODO
+
+## Licence
+
+TODO: state the model's licence and the source of its weights. The module code
+is yours; the weights carry their own terms.

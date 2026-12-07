@@ -1,0 +1,15 @@
+# Crop-survey scenario: healthy and stressed crop, bare soil, an irrigation pond.
+#
+# Fly the hyperspectral module over it: NDVI separates healthy crop (~0.9)
+# from stressed crop (~0.55) and soil (~0.1); NDWI picks out the pond. The
+# spectra come from the module's SYNTHETIC library -- this exercises the
+# pipeline, it does not model a real field.
+home: {lat: 47.397742, lon: 8.545594, alt_m: 488.0}
+
+targets:
+  - {id: crop-healthy-a, kind: vegetation, lat: 47.398191, lon: 8.545594, radius_m: 25.0}                     # +50 N
+  - {id: crop-healthy-b, kind: vegetation, lat: 47.397742, lon: 8.546390, radius_m: 22.0}                     # +60 E
+  - {id: crop-stressed, kind: vegetation, material: dry_vegetation, color: [40, 150, 160],
+     lat: 47.397293, lon: 8.546390, radius_m: 18.0, temperature_c: 27}                                         # -50 N, +60 E
+  - {id: bare-soil, kind: soil, lat: 47.397293, lon: 8.544798, radius_m: 20.0}                                # -50 N, -60 E
+  - {id: irrigation-pond, kind: water, lat: 47.398191, lon: 8.544532, radius_m: 12.0}                         # +50 N, -80 E

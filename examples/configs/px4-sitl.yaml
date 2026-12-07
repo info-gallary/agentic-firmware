@@ -1,0 +1,14 @@
+# PX4 SITL + Gazebo (drone or rover; detection decides). Start PX4 first:
+#   cd ~/PX4-Autopilot && HEADLESS=1 make px4_sitl gz_x500_mono_cam     # or gz_rover_differential
+#   atlasfw run "..." -c examples/configs/px4-sitl.yaml --provider openai --model <model> --max-calls 80
+# The Gazebo camera is used directly; thermal and hyperspectral are rendered
+# from the scenario at PX4's pose. PX4 v1.18's default home is 47.397971,
+# 8.546164 -- move the scenario's home there (or use your own world).
+mode: sim
+vehicle: {mavlink: "udpin://0.0.0.0:14540"}
+sim:
+  vehicle: none                # never add a kinematic stand-in next to PX4
+  sensors: [thermal-camera, hyperspectral-camera]
+  world: ../worlds/search_and_rescue.yaml
+detect: {mavlink_listen_s: 4}
+safety: {envelope: ../envelopes/default.json}

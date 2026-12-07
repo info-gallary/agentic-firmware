@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.1",
+  "name": "px4-multicopter",
+  "kind": "actuator",
+  "version": "0.1.0",
+  "description": "Flight control for a PX4 multicopter over MAVSDK (or the built-in kinematic simulator). Every actuating call is screened by the safety kernel before it reaches the vehicle.",
+  "hardware_required": ["multirotor"],
+  "hardware_any_of": ["px4-flight-controller", "kinematic-sim"],
+  "binds": "multirotor",
+  "model": null,
+  "tools": ["get_telemetry", "arm", "takeoff", "goto", "hold", "land", "rtl"],
+  "capabilities": ["flight.telemetry", "flight.arm", "flight.takeoff", "flight.goto", "flight.hold", "flight.land", "flight.return"],
+  "sim_compatible": true,
+  "real_hw_compatible": false,
+  "safety_class": "actuating",
+  "auto_attach": true,
+  "entrypoint": {"type": "stdio", "command": "python", "args": ["server.py"], "env": {}}
+}

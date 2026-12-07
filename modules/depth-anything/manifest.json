@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.1",
+  "name": "depth-anything",
+  "kind": "perception",
+  "version": "0.1.0",
+  "description": "Relative depth from one RGB frame: which parts of the view are nearest.",
+  "hardware_required": [
+    "rgb-camera"
+  ],
+  "hardware_any_of": [],
+  "binds": "rgb-camera",
+  "model": {
+    "name": "Depth Anything V2 Small",
+    "format": "hf",
+    "source": "depth-anything/Depth-Anything-V2-Small-hf",
+    "license": "Apache-2.0"
+  },
+  "tools": [
+    "estimate_depth"
+  ],
+  "capabilities": [
+    "depth-anything.estimate_depth"
+  ],
+  "replaces": [],
+  "approval_required": [],
+  "deescalating_tools": [],
+  "sim_compatible": true,
+  "real_hw_compatible": true,
+  "safety_class": "passive",
+  "auto_attach": false,
+  "entrypoint": {
+    "type": "stdio",
+    "command": "python",
+    "args": [
+      "server.py"
+    ],
+    "env": {}
+  }
+}

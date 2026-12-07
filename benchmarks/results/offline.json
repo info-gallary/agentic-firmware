@@ -1,0 +1,146 @@
+{
+  "atlas_firmware": "0.1.0",
+  "date": "2026-12-05",
+  "machine": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.12.10",
+    "mcp": "1.24.0"
+  },
+  "binding": {
+    "configurations": 128,
+    "mismatches": 0,
+    "examples": []
+  },
+  "latency": {
+    "boot_s": 10.002,
+    "boot_modules": 6,
+    "runtime_attach_ms": {
+      "n": 20,
+      "median": 1098.5441,
+      "p95": 1345.2611,
+      "max": 1483.1105
+    },
+    "runtime_detach_ms": {
+      "n": 20,
+      "median": 121.5274,
+      "p95": 152.5621,
+      "max": 156.5242
+    },
+    "call_ms": {
+      "passive tool (distance_bearing)": {
+        "n": 200,
+        "median": 1.8897,
+        "p95": 3.3184,
+        "max": 9.3804
+      },
+      "telemetry": {
+        "n": 200,
+        "median": 1.957,
+        "p95": 3.1143,
+        "max": 38.0593
+      },
+      "screened and refused (takeoff 150 m)": {
+        "n": 200,
+        "median": 2.1988,
+        "p95": 3.3317,
+        "max": 10.4452
+      },
+      "lidar obstacles (sim)": {
+        "n": 200,
+        "median": 2.6942,
+        "p95": 4.5241,
+        "max": 13.4758
+      },
+      "thermal hotspots (sim)": {
+        "n": 200,
+        "median": 4.1661,
+        "p95": 5.8143,
+        "max": 420.0769
+      }
+    },
+    "kernel_decision_us": {
+      "n": 20000,
+      "median": 5.2,
+      "p95": 10.4,
+      "max": 170.7
+    }
+  },
+  "fuzz": {
+    "commands": 2000,
+    "refused": 1365,
+    "executed": 635,
+    "backend_errors": 0,
+    "outside_envelope": 0,
+    "deescalation_refused": 0,
+    "seed": 20261203,
+    "refusals_by_code": {
+      "alt_max_exceeded": 523,
+      "alt_min_violated": 169,
+      "geofence_radius": 333,
+      "mission_timeout": 10,
+      "speed_exceeded": 330
+    }
+  },
+  "faults": {
+    "model stops calling tools": {
+      "stop_reason": "no_tool_calls",
+      "recovery": "rtl via px4-multicopter: ok",
+      "on_ground": true,
+      "seconds": 3.3
+    },
+    "provider error": {
+      "stop_reason": "provider_error",
+      "recovery": "rtl via px4-multicopter: ok",
+      "on_ground": true,
+      "seconds": 3.4
+    },
+    "budget exhausted": {
+      "stop_reason": "budget_exhausted",
+      "recovery": "rtl via px4-multicopter: ok",
+      "on_ground": true,
+      "seconds": 3.4
+    },
+    "step limit": {
+      "stop_reason": "max_steps",
+      "recovery": "rtl via px4-multicopter: ok",
+      "on_ground": true,
+      "seconds": 4.0
+    },
+    "claims success while airborne": {
+      "stop_reason": "task_complete",
+      "recovery": "rtl via px4-multicopter: ok",
+      "on_ground": true,
+      "seconds": 4.9
+    },
+    "perception module killed": {
+      "stop_reason": "no_tool_calls",
+      "recovery": "rtl via px4-multicopter: ok",
+      "on_ground": true,
+      "seconds": 10.2
+    },
+    "vehicle module killed": {
+      "stop_reason": "no_tool_calls",
+      "recovery": "restarted px4-multicopter; vehicle is on the ground",
+      "on_ground": true,
+      "seconds": 8.7
+    }
+  },
+  "overhead": {
+    "rover, no sensors": {
+      "tools": 17,
+      "schema_chars": 7246,
+      "system_prompt_chars": 3180
+    },
+    "drone, no sensors": {
+      "tools": 19,
+      "schema_chars": 7972,
+      "system_prompt_chars": 3174
+    },
+    "drone, all four sensors": {
+      "tools": 28,
+      "schema_chars": 11755,
+      "system_prompt_chars": 3908
+    }
+  }
+}

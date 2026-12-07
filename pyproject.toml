@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling>=1.24,<1.32"]  # 1.32 writes Metadata-Version 2.5, which twine 6.2 rejects
+build-backend = "hatchling.build"
+
+[project]
+name = "atlas-firmware"
+version = "0.1.0"
+description = "Agentic companion-computer firmware for PX4 drones and rovers: detects the hardware, binds MCP modules and models to it, and lets any LLM work through a safety kernel. Vehicle control is simulation-only in this release."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Atlas AI Research" }]
+keywords = ["px4", "mavlink", "mcp", "drone", "rover", "agent", "llm", "robotics", "edge-ai"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "mcp>=1.10",
+  "httpx>=0.27",
+  "PyYAML>=6.0",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Talk to PX4 SITL. MAVSDK-Python bundles its own mavsdk_server.
+px4 = ["mavsdk>=2.0"]
+# Real cameras through OpenCV, and ONNX models in perception modules.
+vision = ["opencv-python-headless>=4.8", "onnxruntime>=1.17"]
+# Registry adapters: Depth Anything V2, Grounding DINO. Weights download on first use.
+hf = ["transformers>=4.51", "torch>=2.2", "pillow>=10"]
+# Read-only MAVLink detection over a serial port (detection never writes).
+serial = ["pyserial>=3.5"]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/info-gallary/atlas-firmware"
+Issues = "https://github.com/info-gallary/atlas-firmware/issues"
+
+[project.scripts]
+atlasfw = "atlasfw.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["atlasfw"]
+
+# The shipped modules, the scaffold and the examples travel inside the wheel;
+# atlasfw/resources.py finds them in either layout.
+[tool.hatch.build.targets.wheel.force-include]
+"modules" = "atlasfw/_shipped/modules"
+"templates" = "atlasfw/_shipped/templates"
+"examples" = "atlasfw/_shipped/examples"
+
+[tool.hatch.build]
+exclude = ["__pycache__", "*.pyc", "runs", ".env"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/atlasfw", "/modules", "/templates", "/examples", "/docs", "/tests", "/conftest.py",
+           "/README.md", "/SAFETY.md", "/CONTRIBUTING.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "modules"]
+addopts = "-p no:cacheprovider"

@@ -1,0 +1,27 @@
+# Search-and-rescue scenario for the built-in kinematic simulator.
+#
+# Home is PX4 SITL's default (Zurich, Irchel Park), so the same scenario lines
+# up with a PX4 SITL run. Every target lies within 150 m of home; keep the
+# safety envelope's geofence at least that large to reach them all.
+#
+# Offsets from home are noted per target (north m, east m). At this latitude
+# 1e-5 deg of latitude is ~1.11 m and 1e-5 deg of longitude is ~0.75 m.
+home: {lat: 47.397742, lon: 8.545594, alt_m: 488.0}
+
+targets:
+  # A ground fire: very hot in thermal, orange-red in RGB, char in hyperspectral.
+  - {id: fire-1, kind: fire, lat: 47.398281, lon: 8.546125, radius_m: 3.0, temperature_c: 420}   # +60 N, +40 E
+
+  # Two people: body-temperature points, small in every sensor.
+  - {id: person-1, kind: person, lat: 47.397338, lon: 8.546522, radius_m: 0.5}                  # -45 N, +70 E
+  - {id: person-2, kind: person, lat: 47.398595, lon: 8.545196, radius_m: 0.5}                  # +95 N, -30 E
+
+  # A parked vehicle with a warm engine.
+  - {id: vehicle-1, kind: vehicle, lat: 47.397562, lon: 8.544533, radius_m: 2.2}                # -20 N, -80 E
+
+  # The landing marker: an orange pad the colour detector can find.
+  - {id: landing-pad, kind: marker, lat: 47.397832, lon: 8.545700, radius_m: 1.5, color: orange} # +10 N, +8 E
+
+  # Terrain: a vegetated field and a pond.
+  - {id: field-1, kind: vegetation, lat: 47.398101, lon: 8.544268, radius_m: 20.0}              # +40 N, -100 E
+  - {id: pond-1, kind: water, lat: 47.396933, lon: 8.545329, radius_m: 10.0}                    # -90 N, -20 E
