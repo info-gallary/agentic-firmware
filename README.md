@@ -120,12 +120,28 @@ def lock() -> dict: ...
 
 See [examples/modules/payload-drop](https://github.com/info-gallary/agentic-firmware/blob/main/examples/modules/payload-drop/server.py).
 
+## Real sensors, simulated vehicle
+
+Plug in a webcam or a USB thermal camera and the agent works on live frames
+while its decisions fly a simulated vehicle:
+
+```bash
+atlasfw detect -c examples/configs/real-camera.yaml       # found without opening it
+atlasfw demo --real-camera --model-path yolo11n.pt --infer-device cpu
+```
+
+Replies from a live camera say `simulated: false`, and the agent is told the
+vehicle is not real. A camera that is covered or blocked often still sends
+frames; `frame_check` flags frozen or blank pictures, so "detected nothing" is
+not mistaken for "nothing there". Details and limits:
+[docs/REAL_HARDWARE.md](https://github.com/info-gallary/agentic-firmware/blob/main/docs/REAL_HARDWARE.md).
+
 ## Drone or rover, detected automatically
 
 | source | finds | confidence |
 |---|---|---|
 | MAVLink (listen-only) | vehicle class and autopilot from HEARTBEAT; GNSS, IMU, compass, baro, flow, rangefinder from SYS_STATUS; MAVLink cameras, gimbals | confirmed |
-| USB / V4L2 | thermal (FLIR Lepton/Boson, Seek, any Y16 camera), depth (RealSense, OAK), RGB, Pi CSI cameras | confirmed / inferred |
+| USB / V4L2, Windows Plug and Play | thermal (FLIR Lepton/Boson, Seek, any Y16 camera), depth (RealSense, OAK), RGB, Pi CSI cameras | confirmed / inferred |
 | Gazebo (publishers only) | simulated cameras, depth, lidar | confirmed (simulated) |
 | your config | anything that cannot identify itself, e.g. a GigE hyperspectral imager | declared |
 | compute | CUDA GPUs, Jetson | confirmed |

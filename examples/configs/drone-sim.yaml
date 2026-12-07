@@ -6,6 +6,6 @@ sim:
   vehicle: multirotor
   sensors: [rgb-camera, thermal-camera, hyperspectral-camera]
   world: ../worlds/search_and_rescue.yaml
-detect: {mavlink: false}
+detect: {mavlink: false, usb: false}   # the scenario only; a webcam is not part of it
 safety: {envelope: ../envelopes/default.json}
 agent: {max_steps: 150}

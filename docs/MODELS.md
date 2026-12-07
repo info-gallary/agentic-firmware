@@ -45,6 +45,7 @@ yolo export model=yolo11n.pt format=onnx imgsz=640
 
 # on the vehicle, in the module's environment (config: modules.rgb-detector.env)
 ATLASFW_MODEL_PATH=/opt/models/yolo11n.onnx
+ATLASFW_INFER_DEVICE=cpu        # optional: cpu, cuda:0, ... (default: the library's choice)
 ATLASFW_MODEL_NAMES=/opt/models/coco.txt   # optional; Ultralytics exports embed names
 ```
 

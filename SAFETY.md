@@ -27,6 +27,13 @@ it, so no single misconfiguration removes the boundary:
 Detection never transmits: the MAVLink detector is a receive-only decoder with
 no write path, so pointing it at a real flight controller is safe.
 
+Real sensors in `sim` mode are read-only and change none of the gates: a
+webcam or thermal camera can feed the agent while the vehicle stays simulated
+([docs/REAL_HARDWARE.md](docs/REAL_HARDWARE.md)). Their replies say
+`simulated: false`. A camera that is covered or blocked can still deliver
+frames; `frame_check` marks frozen or uniform pictures so an empty detection
+from them is not taken as an empty scene.
+
 Enabling real-hardware actuation is planned as a **reviewed code change**, not a
 flag. It needs at minimum: a pre-flight checklist the firmware verifies (PX4
 geofence, battery and link-loss failsafes configured and enabled), an

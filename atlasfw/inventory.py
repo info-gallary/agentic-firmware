@@ -63,6 +63,7 @@ CAPABILITIES: dict[str, str] = {
     "thermal-camera": "Thermal (LWIR) camera",
     "radiometric-thermal": "Thermal camera with per-pixel temperature",
     "depth-camera": "Depth / stereo camera",
+    "nir-camera": "Near-infrared camera (e.g. a face sign-in camera)",
     "hyperspectral-camera": "Hyperspectral imager (many narrow bands)",
     "multispectral-camera": "Multispectral imager (a few broad bands)",
     "lidar": "Scanning lidar",
@@ -73,6 +74,10 @@ CAPABILITIES: dict[str, str] = {
 }
 
 DEVICE_KINDS = ("vehicle", "sensor", "camera", "gimbal", "compute")
+# Addresses that reach a live physical sensor. A device read through one of
+# these (and not flagged simulated) is real sensing in every mode, including
+# sim mode, where the vehicle is simulated but a plugged-in camera is not.
+LIVE_ADDRESS_KEYS = ("opencv_index", "v4l2", "stream_url", "libcamera")
 
 
 @dataclass
@@ -93,6 +98,12 @@ class Device:
     address: dict[str, Any] = field(default_factory=dict)
     details: dict[str, Any] = field(default_factory=dict)
     simulated: bool = False
+
+    @property
+    def is_live_sensor(self) -> bool:
+        """A real camera or sensor read live, as opposed to simulated or recorded data."""
+        return (not self.simulated and self.kind in ("camera", "sensor")
+                and any(k in self.address for k in LIVE_ADDRESS_KEYS))
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

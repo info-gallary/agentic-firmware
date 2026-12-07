@@ -10,6 +10,7 @@
     atlasfw run "TASK" --provider P    boot and accomplish one task
     atlasfw chat --provider P          boot and take tasks interactively
     atlasfw demo                       offline end-to-end run, no API key needed
+    atlasfw demo --real-camera         a real camera gates a simulated flight
     atlasfw new-module NAME            scaffold a module for your own model
     atlasfw attach model FILE          attach a model file (YOLO .onnx/.pt needs no code)
     atlasfw attach mcp NAME --url U    attach any MCP server (or --command "...")
@@ -72,7 +73,8 @@ def _provider(args, cfg: Config):
     max_calls = args.max_calls if args.max_calls is not None else b.get("max_calls")
     prices = {k: tuple(v) for k, v in (b.get("prices") or {}).items()} or None
     budget = Budget(max_usd=max_usd, max_calls=max_calls, prices=prices)
-    return build_provider(name, args.model or cfg.agent.get("model"), budget=budget,
+    extra = {"timeout_s": float(cfg.agent["timeout_s"])} if cfg.agent.get("timeout_s") else {}
+    return build_provider(name, args.model or cfg.agent.get("model"), budget=budget, **extra,
                           temperature=cfg.agent.get("temperature"),
                           thinking=cfg.agent.get("thinking", "auto"), effort=cfg.agent.get("effort"))
 
@@ -298,6 +300,8 @@ def cmd_demo(args) -> int:
     from .providers import ScriptedProvider
     from .sim.world import SimWorld
 
+    if args.real_camera:
+        return _demo_real_camera(args)
     if not args.world:
         args.world = str(EXAMPLES_DIR / "worlds" / "search_and_rescue.yaml")
     has_config = bool(args.config or os.environ.get("ATLASFW_CONFIG") or Path("atlasfw.yaml").exists())
@@ -306,6 +310,10 @@ def cmd_demo(args) -> int:
     if args.mode is None:
         args.mode = "sim"
     cfg = _cfg(args)
+    if not has_config:
+        # The survey is about the simulated scenario; a webcam on the desk is
+        # not part of it (`atlasfw demo --real-camera` is the demo for that).
+        cfg.raw["detect"]["usb"] = False
     wpath = cfg.world_path()
     world = SimWorld.load(wpath if wpath and wpath.exists() else None)
 
@@ -316,6 +324,33 @@ def cmd_demo(args) -> int:
     provider = ScriptedProvider(survey_policy(pattern, args.altitude))
     _ = world
     task = "Survey the area for people, fires and hazards, then return and report. (scripted demo)"
+    return asyncio.run(_session(args, cfg, provider, [task], interactive=False))
+
+
+def _demo_real_camera(args) -> int:
+    """A real camera gates a simulated flight (docs/REAL_HARDWARE.md)."""
+    from .demo import PAD_WATCH_TASK, pad_watch_policy
+    from .providers import ScriptedProvider
+
+    if args.mode not in (None, "sim"):
+        raise SystemExit("--real-camera flies the simulated vehicle, so it runs in sim mode; "
+                         "hardware mode never actuates")
+    args.mode = "sim"
+    has_config = bool(args.config or os.environ.get("ATLASFW_CONFIG") or Path("atlasfw.yaml").exists())
+    cfg = _cfg(args)
+    cfg.raw["sim"]["vehicle"] = "multirotor"
+    cfg.raw["sim"]["sensors"] = []            # the only camera is the real one
+    cfg.raw["detect"].update({"usb": True, "gazebo": False})
+    if not has_config:
+        cfg.raw["detect"]["mavlink"] = False  # no flight controller: the kinematic vehicle flies
+    env = cfg.raw["modules"].setdefault("env", {}).setdefault("rgb-detector", {})
+    if args.model_path:
+        env["ATLASFW_MODEL_PATH"] = str(Path(args.model_path).resolve())
+    if args.infer_device:
+        env["ATLASFW_INFER_DEVICE"] = args.infer_device
+    provider = ScriptedProvider(pad_watch_policy(args.watch_for, args.altitude, args.leg,
+                                                 args.checks, args.interval))
+    task = PAD_WATCH_TASK.format(alt=args.altitude, what=args.watch_for, leg=args.leg)
     return asyncio.run(_session(args, cfg, provider, [task], interactive=False))
 
 
@@ -461,6 +496,16 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--width", type=float, default=120.0)
     sp.add_argument("--height", type=float, default=120.0)
     sp.add_argument("--spacing", type=float, default=30.0)
+    rc = sp.add_argument_group("real camera (a real camera gates the simulated vehicle; see docs/REAL_HARDWARE.md)")
+    rc.add_argument("--real-camera", action="store_true",
+                    help="watch the launch pad with the real camera(s) detection finds")
+    rc.add_argument("--watch-for", default="person",
+                    help="label that means the pad is occupied (YOLO: person; colour detector: red, ...)")
+    rc.add_argument("--model-path", help="detector weights for the real camera (.onnx or Ultralytics .pt)")
+    rc.add_argument("--infer-device", help='where the detector runs, e.g. "cpu" or "cuda:0"')
+    rc.add_argument("--leg", type=float, default=30.0, help="metres flown north before returning")
+    rc.add_argument("--checks", type=int, default=5, help="looks before giving up on a clear pad")
+    rc.add_argument("--interval", type=float, default=1.0, help="seconds between looks")
     sp.set_defaults(fn=cmd_demo)
 
     sp = sub.add_parser("new-module", help="scaffold a module for your own model")

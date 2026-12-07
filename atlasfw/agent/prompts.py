@@ -48,7 +48,18 @@ def build_system_prompt(inventory: HardwareInventory, addendum: str | None = Non
     parts = [BASE]
     vclass = inv.get("vehicle_class") or "none detected"
     parts.append(f"\nVehicle class: {vclass}. Mode: {inv['mode']}.")
-    if inv["mode"] == "sim":
+    live = [d for d in inventory.devices if d.is_live_sensor]
+    if inv["mode"] == "sim" and live:
+        parts.append(
+            "The VEHICLE is SIMULATED: every movement happens in a simulator, never in the real world. "
+            "These sensors are REAL and look at the real world: "
+            + ", ".join(f"{d.id} ({d.label})" for d in live) + ". "
+            "They are not mounted on the simulated vehicle, so do not map their detections to simulated "
+            "positions. Every perception reply carries `simulated`; in reports, say which findings came "
+            "from real sensors and which from the simulator. A real camera's reply also carries "
+            "`frame_check`: if `usable` is false (frozen or blank picture), an empty detection list "
+            "does not mean nothing is there; treat it as unknown.")
+    elif inv["mode"] == "sim":
         parts.append("This is a SIMULATION: sensor data is simulated. Say so in reports.")
     else:
         parts.append("Hardware mode: real sensors, but no actuation is available in this release.")

@@ -86,6 +86,10 @@ def detect_objects(classes: list[str] | None = None, min_confidence: float = 0.2
     out["inference_ms"] = round((time.perf_counter() - started) * 1000.0, 2)
     out["detections"] = [d.to_dict() for d in detections]
     out["count"] = len(detections)
+    check = out.get("frame_check") or {}
+    if check.get("usable") is False:
+        out["warning"] = ("this frame cannot show that something is absent: "
+                          + "; ".join(check.get("issues") or []))
     if isinstance(detector, ColorDetector):
         _, unknown = detector.resolve_classes(classes)
         if unknown:

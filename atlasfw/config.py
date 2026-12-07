@@ -31,7 +31,8 @@ DEFAULTS: dict[str, Any] = {
     "safety": {"envelope": None},
     "modules": {"paths": [], "disable": [], "enable": [], "env": {}, "extra": []},
     "agent": {"provider": None, "model": None, "max_steps": 150, "temperature": None,
-              "thinking": "auto", "effort": None, "runtime_attach": True},
+              "thinking": "auto", "effort": None, "runtime_attach": True,
+              "timeout_s": None},
     "approval": {"require": []},
     "memory": {"enabled": True, "path": None},
     "budget": {"max_usd": None, "max_calls": None, "prices": {}},
@@ -175,7 +176,8 @@ detect:
   usb: true
   gazebo: true
   compute: true
-  opencv_probe: false   # portable camera probing (lights webcam LEDs; off by default)
+  opencv_probe: false   # macOS camera probing: opens cameras, lights LEDs (Linux and
+                        # Windows detect cameras without opening them)
   usb_ids: {}           # add devices: {"1e4e:0100": {label: "...", capabilities: [thermal-camera]}}
 
 # Devices that cannot identify themselves (e.g. a GigE hyperspectral imager).
@@ -207,6 +209,7 @@ agent:
   provider: anthropic   # see `atlasfw providers`
   model: null           # null = provider default (only Anthropic has one); see `atlasfw models`
   max_steps: 150         # complex tasks need room; every step is one model call
+  timeout_s: null        # per model request; default 90 s. Raise it for local models on a CPU
 
   runtime_attach: true   # let the agent switch sensors and registry models (never actuators)
 

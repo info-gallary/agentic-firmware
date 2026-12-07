@@ -20,18 +20,30 @@ The ioctls only query; nothing here starts streaming or changes a setting.
 Non-video USB devices are matched against KNOWN_DEVICES too (some imagers,
 e.g. XIMEA, use their own driver instead of V4L2).
 
+Windows has no sysfs. There the detector asks Plug and Play (WMI
+Win32_PnPEntity, classes Camera and Image) for the cameras it knows: name,
+manufacturer, status and the USB VID:PID in the instance id. That is also a
+query only: the camera is not opened and its LED stays off. The same
+classification then applies (known VID:PID -> confirmed, name keywords ->
+inferred). Windows Hello face sign-in cameras are near-infrared and are
+listed as such, so no colour model binds to them.
+
 KNOWN_DEVICES is deliberately short: only IDs we are confident of. Extend it
 in config (`detect.usb_ids`) rather than guessing -- a wrong entry would
 "confirm" hardware that is not there.
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 import shutil
 import struct
 import subprocess
+import sys
 import time
 from pathlib import Path
+from typing import Callable
 
 from ..inventory import DetectorReport, Device
 
@@ -262,6 +274,93 @@ def scan_libcamera() -> list[Device]:
     return devices
 
 
+# Query only: lists what Plug and Play knows; opens nothing.
+WINDOWS_PNP_QUERY = (
+    "Get-CimInstance Win32_PnPEntity -Filter \"PNPClass='Camera' OR PNPClass='Image'\" | "
+    "Select-Object Name,PNPDeviceID,Status,PNPClass,Manufacturer | ConvertTo-Json -Compress"
+)
+# Windows Hello face sign-in cameras: near-infrared, neither colour nor thermal.
+# Word boundaries matter: "FLIR camera" must not read as "IR camera".
+_NIR_NAME = re.compile(r"\b(ir|infrared)\s+camera\b|windows hello|face authentication", re.I)
+_VID_PID = re.compile(r"VID_([0-9A-F]{4})&PID_([0-9A-F]{4})", re.I)
+# Capabilities an OpenCV capture index can serve.
+_OPENCV_READABLE = ("rgb-camera", "thermal-camera", "depth-camera")
+
+
+def _run_powershell(query: str, timeout_s: float = 15.0) -> str:
+    exe = shutil.which("powershell") or shutil.which("pwsh")
+    if not exe:
+        raise FileNotFoundError("PowerShell not found")
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    out = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-Command", query],
+                         capture_output=True, text=True, timeout=timeout_s, creationflags=flags)
+    if out.returncode != 0:
+        raise RuntimeError((out.stderr or "").strip()[:200] or f"exit {out.returncode}")
+    return out.stdout
+
+
+def parse_windows_pnp(raw: str, extra_ids: dict | None = None) -> list[Device]:
+    """Turn the PnP query's JSON (one object or a list) into camera devices.
+
+    The OpenCV index is assigned in enumeration order over working colour,
+    thermal and depth cameras. Detection never opens a camera, so that index is
+    an assumption until a module opens it; the evidence says so.
+    """
+    raw = (raw or "").strip()
+    if not raw:
+        return []
+    items = json.loads(raw)
+    if isinstance(items, dict):
+        items = [items]
+    devices: list[Device] = []
+    index = 0
+    seen: dict[str, int] = {}
+    for it in items:
+        name = str(it.get("Name") or "").strip()
+        pnp_id = str(it.get("PNPDeviceID") or "")
+        status = str(it.get("Status") or "Unknown")
+        maker = str(it.get("Manufacturer") or "").strip()
+        m = _VID_PID.search(pnp_id)
+        vid, pid = (m.group(1).lower(), m.group(2).lower()) if m else ("", "")
+        label, caps, conf, ev = classify_camera(name, vid, pid, [], extra_ids=extra_ids)
+        if conf != "confirmed" and _NIR_NAME.search(name):
+            caps, conf = ["nir-camera"], "inferred"
+            ev = [e for e in ev if not e.startswith("generic video")]
+            ev.append("name says infrared: a near-infrared face sign-in camera, not colour or thermal")
+        ev.insert(0, f"Windows PnP {it.get('PNPClass') or 'device'} '{name}'"
+                     + (f" by {maker}" if maker else "") + f", status {status}")
+        address: dict = {}
+        if status != "OK":
+            caps = []
+            ev.append("Windows reports a problem with this device; nothing will bind to it")
+        elif any(c in caps for c in _OPENCV_READABLE):
+            address = {"opencv_index": index}
+            ev.append(f"OpenCV index {index} assumed from enumeration order "
+                      "(detection does not open the camera)")
+            index += 1
+        base = f"win:{vid}:{pid}" if vid else "win:camera"
+        seen[base] = seen.get(base, 0) + 1
+        dev_id = base if seen[base] == 1 else f"{base}#{seen[base]}"
+        devices.append(Device(
+            id=dev_id, kind="camera", label=label, capabilities=caps, source="usb",
+            confidence=conf, evidence=ev, address=address,
+            details={"vid": vid, "pid": pid, "manufacturer": maker, "pnp_id": pnp_id,
+                     "status": status},
+        ))
+    return devices
+
+
+def scan_windows_pnp(extra_ids: dict | None = None,
+                     runner: Callable[[str], str] | None = None) -> tuple[list[Device], str]:
+    """-> (devices, note). Never raises: a failed query is reported, not fatal."""
+    try:
+        raw = (runner or _run_powershell)(WINDOWS_PNP_QUERY)
+        devices = parse_windows_pnp(raw, extra_ids)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
+        return [], f"Windows PnP query failed: {exc}"
+    return devices, f"{len(devices)} camera(s) from Windows Plug and Play (not opened)"
+
+
 def probe_opencv(max_index: int = 4) -> list[Device]:
     """Portable fallback (Windows/macOS): try opening camera indices.
 
@@ -295,10 +394,18 @@ def probe_opencv(max_index: int = 4) -> list[Device]:
 
 def detect(sys_root: str | Path = "/sys", dev_root: str | Path = "/dev",
            opencv_probe: bool = False, extra_ids: dict | None = None,
-           libcamera: bool = True) -> DetectorReport:
+           libcamera: bool = True, windows: bool | None = None,
+           pnp_runner: Callable[[str], str] | None = None) -> DetectorReport:
     t0 = time.monotonic()
     sys_root, dev_root = Path(sys_root), Path(dev_root)
     if not (sys_root / "class").is_dir():
+        if windows if windows is not None else sys.platform == "win32":
+            devs, note = scan_windows_pnp(extra_ids, pnp_runner)
+            if opencv_probe and not devs:
+                devs = probe_opencv()
+                note += f"; OpenCV probe found {len(devs)}"
+            return DetectorReport("usb", ran=True, devices=devs, note=note,
+                                  elapsed_s=time.monotonic() - t0)
         if opencv_probe:
             devs = probe_opencv()
             return DetectorReport("usb", ran=True, devices=devs,

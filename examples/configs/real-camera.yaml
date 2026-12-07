@@ -1,0 +1,22 @@
+# A real camera with a simulated vehicle. The camera (a webcam, a USB thermal
+# core, a CSI camera) is detected and read live; the multirotor is the
+# built-in kinematic simulator, so nothing real moves. Detections from the
+# camera come back with `simulated: false`, and the agent is told which
+# devices are real and that the vehicle is not.
+#
+#   atlasfw detect -c examples/configs/real-camera.yaml
+#   atlasfw demo --real-camera --model-path yolo11n.pt --infer-device cpu
+#   atlasfw run -c examples/configs/real-camera.yaml --provider ollama --model qwen3:4b \
+#       "Take off only if the camera sees no person, fly 30 m north, come back and land."
+mode: sim
+sim:
+  vehicle: multirotor
+  sensors: []            # no simulated cameras: the real one is the only camera
+detect: {mavlink: false, usb: true, gazebo: false}
+modules:
+  env:
+    rgb-detector:
+      ATLASFW_INFER_DEVICE: cpu
+      # ATLASFW_MODEL_PATH: models/yolo11n.pt   # without it: the built-in colour detector
+safety: {envelope: ../envelopes/default.json}
+agent: {max_steps: 60, timeout_s: 600}   # local models on a CPU are slow

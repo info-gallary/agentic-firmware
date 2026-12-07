@@ -39,7 +39,14 @@ class SensorContext:
 
     @property
     def simulated(self) -> bool:
-        """True whenever what this module reports is not live real-world sensing."""
+        """True whenever what this module reports is not live real-world sensing.
+
+        A real camera stays real in sim mode: there the vehicle is simulated,
+        but a webcam or a USB thermal core still looks at the real world, and
+        calling its frames simulated would make the agent discount them.
+        """
+        if self.device is not None and self.device.is_live_sensor:
+            return False
         if self.mode == "sim":
             return True
         if self.device is None:

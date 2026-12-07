@@ -267,7 +267,7 @@ class OnnxDetector(Detector):
     name = "onnx"
 
     def __init__(self, model_path: str, names_path: str | None = None,
-                 iou_threshold: float = 0.45) -> None:
+                 iou_threshold: float = 0.45, infer_device: str | None = None) -> None:
         try:
             import onnxruntime as ort
         except ImportError as exc:
@@ -275,8 +275,9 @@ class OnnxDetector(Detector):
                 "the onnx detector needs onnxruntime: pip install 'atlas-firmware[vision]'") from exc
         if not Path(model_path).is_file():
             raise DetectorUnavailable(f"ATLASFW_MODEL_PATH {model_path!r} does not exist")
-        providers = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
-                     if p in ort.get_available_providers()]
+        wanted = (("CPUExecutionProvider",) if (infer_device or "").lower() == "cpu"
+                  else ("CUDAExecutionProvider", "CPUExecutionProvider"))
+        providers = [p for p in wanted if p in ort.get_available_providers()]
         self.session = ort.InferenceSession(model_path, providers=providers)
         self.model = Path(model_path).name
         self.iou_threshold = iou_threshold
@@ -332,7 +333,7 @@ class OnnxDetector(Detector):
 class UltralyticsDetector(Detector):
     name = "ultralytics"
 
-    def __init__(self, model_path: str) -> None:
+    def __init__(self, model_path: str, infer_device: str | None = None) -> None:
         try:
             from ultralytics import YOLO
         except ImportError as exc:
@@ -345,11 +346,14 @@ class UltralyticsDetector(Detector):
                                       "weights are never downloaded automatically")
         self._model = YOLO(model_path)
         self.model = Path(model_path).name
+        # None lets Ultralytics choose (a GPU if one is visible); "cpu" keeps
+        # inference off a GPU that another job is using.
+        self._device = infer_device or None
 
     def detect(self, image: np.ndarray, classes: list[str] | None = None,
                min_confidence: float = 0.25) -> list[Detection]:
         h, w = image.shape[:2]
-        result = self._model.predict(image, conf=min_confidence, verbose=False)[0]
+        result = self._model.predict(image, conf=min_confidence, verbose=False, device=self._device)[0]
         names = result.names
         wanted = {c.strip().lower() for c in classes} if classes else None
         out = []
@@ -384,8 +388,10 @@ def build_detector(env: Mapping[str, str] | None = None) -> Detector:
     if choice in ("onnx", "ultralytics") and not model_path:
         raise DetectorUnavailable(
             f"ATLASFW_DETECTOR={choice} needs ATLASFW_MODEL_PATH pointing at a local model file")
+    # ATLASFW_INFER_DEVICE: "cpu", "cuda:0", ... (default: the library's choice).
+    infer_device = (env.get("ATLASFW_INFER_DEVICE") or "").strip() or None
     if choice == "onnx":
-        return OnnxDetector(model_path, env.get("ATLASFW_MODEL_NAMES") or None)
+        return OnnxDetector(model_path, env.get("ATLASFW_MODEL_NAMES") or None, infer_device=infer_device)
     if choice == "ultralytics":
-        return UltralyticsDetector(model_path)
+        return UltralyticsDetector(model_path, infer_device=infer_device)
     raise DetectorUnavailable(f"unknown ATLASFW_DETECTOR={choice!r}; use color, onnx or ultralytics")

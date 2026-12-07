@@ -56,9 +56,20 @@ On a real vehicle the flight-controller serial port is normally owned by
 video node with the `VIDIOC_QUERYCAP` / `VIDIOC_ENUM_FMT` ioctls (query only,
 no streaming). Classifies by known VID:PID, then pixel format (`Y16` →
 radiometric thermal, `Z16` → depth), then name keywords, else RGB. Also lists
-Raspberry Pi CSI cameras via `rpicam-hello --list-cameras`. On Windows/macOS,
-set `detect.opencv_probe: true` to probe camera indices (it lights webcam
-LEDs, so it is off by default).
+Raspberry Pi CSI cameras via `rpicam-hello --list-cameras`.
+
+**Windows** (`atlasfw/detect/usb.py`). Asks Plug and Play (WMI
+`Win32_PnPEntity`, classes Camera and Image) for name, manufacturer, status and
+the USB VID:PID, then classifies them the same way. The camera is not opened.
+Devices are named `win:<vid>:<pid>`; the OpenCV index is assumed from
+enumeration order, and the evidence says so. Face sign-in cameras become
+`nir-camera`; a device Windows reports as faulty gets no capability.
+
+**macOS**: set `detect.opencv_probe: true` to probe camera indices. It opens
+each camera and lights its LED, so it is off by default.
+
+A camera found in sim mode is still real: its replies carry `simulated: false`
+and a `frame_check`. See [REAL_HARDWARE.md](REAL_HARDWARE.md).
 
 **Gazebo** (`atlasfw/detect/gazebo.py`, sim mode). Lists gz-transport topics
 and classifies sensor streams by message type and sensor name.

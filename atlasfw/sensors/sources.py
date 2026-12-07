@@ -22,6 +22,7 @@ Frame kinds and pixel layouts:
 from __future__ import annotations
 
 import abc
+import hashlib
 import itertools
 import math
 import time
@@ -70,6 +71,8 @@ class Frame:
         }
         if self.meta.get("hfov_deg"):
             out["hfov_deg"] = round(float(self.meta["hfov_deg"]), 2)
+        if self.meta.get("frame_check"):
+            out["frame_check"] = dict(self.meta["frame_check"])
         if self.kind == "cube":
             out["bands"] = int(self.image.shape[2])
             if self.wavelengths is not None and len(self.wavelengths):
@@ -203,6 +206,30 @@ class SimSource(FrameSource):
 
 
 # -- real cameras --------------------------------------------------------------
+# A live camera that is covered, shuttered or blocked often keeps delivering
+# frames: the same frame over and over, or an almost uniform one. A detector
+# finds nothing in such a frame, and "found nothing" must not be read as
+# "nothing is there". Measured on a laptop webcam with its privacy shutter
+# closed: byte-identical frames, grey std 5.8. Ordinary scenes are far above.
+LOW_CONTRAST_GREY_STD = 8.0
+
+
+def live_frame_check(image: np.ndarray, previous_digest: str | None) -> tuple[dict[str, Any], str]:
+    """-> ({usable, issues, grey_mean, grey_std}, digest of this frame)."""
+    img = np.ascontiguousarray(image)
+    grey = img.astype(np.float32) if img.ndim == 2 else img.astype(np.float32).mean(axis=2)
+    std, mean = float(grey.std()), float(grey.mean())
+    digest = hashlib.blake2b(img.tobytes(), digest_size=8).hexdigest()
+    issues = []
+    if previous_digest is not None and digest == previous_digest:
+        issues.append("frozen: byte-identical to the previous frame (a live sensor always shows some noise)")
+    if std < LOW_CONTRAST_GREY_STD:
+        issues.append(f"nearly uniform (grey std {std:.1f}): lens covered, privacy shutter closed, "
+                      "or no signal")
+    return {"usable": not issues, "issues": issues, "grey_mean": round(mean, 1),
+            "grey_std": round(std, 2)}, digest
+
+
 def _cv2():
     try:
         import cv2
@@ -246,6 +273,7 @@ class OpenCVSource(FrameSource):
             cap.set(cv2.CAP_PROP_CONVERT_RGB, 0)
         self._cap = cap
         self._target = target
+        self._last_digest: str | None = None
 
     def read(self) -> Frame:
         img = None
@@ -256,6 +284,15 @@ class OpenCVSource(FrameSource):
             img = None
         if img is None:
             raise SensorError(f"camera {self._target!r} returned no frame", code="no_frame")
+        meta: dict[str, Any] = {}
+        if self.kind == "rgb":
+            if self._last_digest is None:
+                # First read: take one more frame, so a frozen feed shows at once.
+                ok, nxt = self._cap.read()
+                if ok and nxt is not None:
+                    _, self._last_digest = live_frame_check(img, None)
+                    img = nxt
+            meta["frame_check"], self._last_digest = live_frame_check(img, self._last_digest)
         units = ""
         if self.kind == "thermal":
             img, units = self._thermal_layout(img)
@@ -263,7 +300,7 @@ class OpenCVSource(FrameSource):
             img = np.repeat(img[:, :, None], 3, axis=2)
         return Frame(kind=self.kind, image=img, frame_id=self._next_id(),
                      captured_at=time.time(), source="opencv", simulated=self.simulated,
-                     units=units)
+                     units=units, meta=meta)
 
     def _thermal_layout(self, img: np.ndarray) -> tuple[np.ndarray, str]:
         if img.dtype == np.uint16:

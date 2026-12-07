@@ -161,7 +161,7 @@ def test_pixel_format_inference():
 
 
 def test_no_sysfs_reports_skipped(tmp_path):
-    rep = usb.detect(tmp_path / "nothing", tmp_path)
+    rep = usb.detect(tmp_path / "nothing", tmp_path, windows=False)
     assert rep.ran is False
 
 

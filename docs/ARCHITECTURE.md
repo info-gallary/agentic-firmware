@@ -51,7 +51,7 @@ Each detector returns a `DetectorReport` of `Device` records
 | detector | how | confidence |
 |---|---|---|
 | `mavlink` | passive listen; HEARTBEAT (vehicle type, autopilot, camera/gimbal components), SYS_STATUS sensor bitmask. Never transmits. | confirmed |
-| `usb` | Linux sysfs: `/sys/class/video4linux`, `/sys/bus/usb/devices`; known VID:PID table; V4L2 pixel formats (Y16 ⇒ radiometric thermal, Z16 ⇒ depth) | confirmed / inferred |
+| `usb` | Linux sysfs: `/sys/class/video4linux`, `/sys/bus/usb/devices`; known VID:PID table; V4L2 pixel formats (Y16 ⇒ radiometric thermal, Z16 ⇒ depth). Windows: Plug and Play query (WMI). Neither opens a camera. | confirmed / inferred |
 | `gazebo` | `gz topic -l` + message types for sensor topics | confirmed (simulated) |
 | `sim` | sensors the built-in simulator provides (`sim.sensors` in config) | confirmed (simulated) |
 | `declared` | `hardware:` list in config, for devices with no self-identification | declared |
