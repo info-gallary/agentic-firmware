@@ -1,0 +1,38 @@
+{
+  "model": "IDEA-Research/grounding-dino-tiny",
+  "labels": [
+    "person",
+    "helmet",
+    "flag",
+    "fire"
+  ],
+  "image": "skimage astronaut 512x512",
+  "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "torch": "2.6.0+cu124",
+  "pipeline_all_labels": {
+    "median_ms": 1512.8,
+    "max_ms": 1530.7,
+    "n": 10,
+    "found": [
+      "flag",
+      "helmet",
+      "person"
+    ]
+  },
+  "pipeline_one_label": {
+    "median_ms": 375.8,
+    "max_ms": 377.6,
+    "n": 10
+  },
+  "one_pass_all_labels": {
+    "median_ms": 373.3,
+    "max_ms": 379.1,
+    "n": 10,
+    "found": [
+      "flag",
+      "helmet",
+      "person"
+    ]
+  },
+  "speedup": 4.05
+}

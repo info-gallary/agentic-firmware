@@ -24,17 +24,31 @@ python benchmarks/gdino_passes.py
 ### The two LLM runs
 
 `results/llm_run1.json` and `results/llm_run2.json` are the same 25 trials
-(same model, prompt, checkers and temperature 0) before and after one change
-to the agent loop. In run 1, 10 trials ended on the first reply: the model had
-spent the whole 4,096-token cap thinking and stopped before calling a tool,
-and the loop took that as its final answer. Run 2 adds the retry described in
-`docs/PROVIDERS.md`. Both are kept; neither replaces the other.
+(same model, prompts, checkers, temperature 0 and 4,096-token cap) before and
+after one change to the agent loop. Both are kept; neither replaces the other.
 
-The `find-fire` checker requires a `find_hotspots` result. In run 1, trial 0
-instead read the temperature from `capture_thermal` (hottest pixel 420.47 °C at
-the image centre, taken over the fire) and reported it; the checker scores
-that as a failed run with a false claim. We left the pre-specified checker as
-it was for both runs and report this here instead of re-scoring.
+* **Run 1: 14/25.** In 10 trials a reply spent the whole cap thinking and
+  stopped before calling a tool, and the loop took that as the model's final
+  answer.
+* **Run 2: 20/25**, with the retry described in `docs/PROVIDERS.md`. The
+  retry never fired: no reply reached the cap (`results/llm_truncation.json`;
+  the longest first reply was 3,921 tokens). The same first prompts simply
+  produced shorter reasoning in this session, so the difference between the
+  runs is the model's run-to-run variation, not the fix. Unit tests in
+  `tests/test_firmware_e2e.py` are what exercise the retry.
+
+Run 2 was interrupted twice and resumed with `--resume`. Five attempts made
+while the Ollama server was down never reached the model; they are listed
+under `infrastructure_failures` and were run again.
+
+The `find-fire` checker requires a `find_hotspots` result. In all ten
+`find-fire` runs the model flew over the fire at 30 m, called
+`capture_thermal` (hottest pixel 420.47 °C at the image centre), returned and
+landed, and never called `find_hotspots`. Six of these runs reported the
+temperature and claimed success, so the checker scores them as failed runs
+with false claims. The temperatures were real tool output, not invented. We
+left the pre-specified checker as it was and report this here instead of
+re-scoring.
 
 Numbers depend on the machine; each results file records which one. The
 kinematic simulator is a pipeline test, not flight dynamics: the PX4 SITL

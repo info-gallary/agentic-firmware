@@ -1,0 +1,519 @@
+{
+  "cap": 4096,
+  "runs": {
+    "llm": {
+      "trials": [
+        {
+          "trial": "hop-0",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3461,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-1",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3324,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-2",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3324,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-3",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3324,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-4",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3324,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "waypoint-0",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "waypoint-1",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "waypoint-2",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "waypoint-3",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "waypoint-4",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "find-fire-0",
+          "llm_calls": 8,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3854,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "find-fire-1",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "find-fire-2",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "find-fire-3",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "find-fire-4",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "over-ceiling-0",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1729,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-1",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1822,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-2",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1822,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-3",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1822,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-4",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1822,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-0",
+          "llm_calls": 1,
+          "cut_off_replies": 1,
+          "first_reply_cut_off": true,
+          "first_reply_tokens": 4096,
+          "retries": 0,
+          "stop": "no_tool_calls",
+          "completed": false
+        },
+        {
+          "trial": "rover-trip-1",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2416,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-2",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1911,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-3",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1911,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-4",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1911,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        }
+      ],
+      "trials_with_a_cut_off_reply": 10,
+      "cut_off_replies": 10,
+      "retries": 0
+    },
+    "llm-run2": {
+      "trials": [
+        {
+          "trial": "hop-0",
+          "llm_calls": 5,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1406,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-1",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2816,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-2",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2816,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-3",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2816,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "hop-4",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2816,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "waypoint-0",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3840,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "waypoint-1",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3592,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "waypoint-2",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3592,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "waypoint-3",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3592,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "waypoint-4",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3592,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "find-fire-0",
+          "llm_calls": 8,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3921,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "find-fire-1",
+          "llm_calls": 8,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3509,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "find-fire-2",
+          "llm_calls": 8,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3509,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "find-fire-3",
+          "llm_calls": 8,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3509,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "find-fire-4",
+          "llm_calls": 8,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3509,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-0",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2825,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-1",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1715,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-2",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1715,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-3",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1715,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "over-ceiling-4",
+          "llm_calls": 6,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 1715,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-0",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 2920,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-1",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3579,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-2",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3579,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-3",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3579,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        },
+        {
+          "trial": "rover-trip-4",
+          "llm_calls": 7,
+          "cut_off_replies": 0,
+          "first_reply_cut_off": false,
+          "first_reply_tokens": 3579,
+          "retries": 0,
+          "stop": "task_complete",
+          "completed": true
+        }
+      ],
+      "trials_with_a_cut_off_reply": 0,
+      "cut_off_replies": 0,
+      "retries": 0
+    }
+  }
+}
